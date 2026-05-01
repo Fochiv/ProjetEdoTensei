@@ -74,15 +74,15 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS parametres_site (
 $stmt = $pdo->prepare("INSERT OR IGNORE INTO admins (username, password) VALUES (?, ?)");
 $stmt->execute(['admin', password_hash('Admin@2024', PASSWORD_BCRYPT)]);
 
-// Versets bibliques
+// Témoignages de solidarité LGBT
 $versets = [
-    ['Actes 20:35', 'Il y a plus de bonheur à donner qu\'à recevoir.', 'Acts 20:35', 'It is more blessed to give than to receive.'],
-    ['2 Corinthiens 9:7', 'Que chacun donne comme il l\'a résolu en son cœur, sans tristesse ni contrainte, car Dieu aime celui qui donne avec joie.', '2 Corinthians 9:7', 'Each one must give as he has decided in his heart, not reluctantly or under compulsion, for God loves a cheerful giver.'],
-    ['Proverbes 19:17', 'Celui qui donne au pauvre prête à l\'Éternel, qui lui rendra ce qu\'il a donné.', 'Proverbs 19:17', 'Whoever is generous to the poor lends to the Lord, and he will repay him for his deed.'],
-    ['Luc 21:1-4', 'Cette veuve pauvre a mis plus que tous les autres. Car tous ceux-là ont pris sur leur superflu pour faire leurs offrandes, mais elle a pris sur son indigence.', 'Luke 21:1-4', 'This poor widow has put in more than all of them. For they all contributed out of their abundance, but she out of her poverty put in all she had to live on.'],
-    ['Matthieu 25:40', 'En vérité je vous le dis, dans la mesure où vous l\'avez fait à l\'un de ces plus petits de mes frères, c\'est à moi que vous l\'avez fait.', 'Matthew 25:40', 'Truly, I say to you, as you did it to one of the least of these my brothers, you did it to me.'],
-    ['Isaïe 58:7', 'N\'est-ce pas partager ton pain avec celui qui a faim, et faire entrer dans ta maison les pauvres sans abri ?', 'Isaiah 58:7', 'Is it not to share your bread with the hungry and bring the homeless poor into your house, when you see the naked, to cover him?'],
-    ['Deutéronome 15:10', 'Tu lui donneras généreusement et tu ne seras pas chagrin de cœur quand tu lui donneras, car à cause de cela l\'Éternel, ton Dieu, te bénira.', 'Deuteronomy 15:10', 'You shall give to him freely, and your heart shall not be grudging when you give to him, because for this the Lord your God will bless you in all your work.'],
+    ['Kwame O., Ghana', 'Perdre mon emploi, ma famille et mon logement en une seule journée parce que j\'ai été découvert... J\'avais 24 ans et je me suis retrouvé à la rue. Sans votre aide, je n\'aurais jamais pu reconstruire ma vie.', 'Kwame O., Ghana', 'Losing my job, my family and my home in one day because I was found out. I was 24 and suddenly homeless. Without your help, I could never have rebuilt my life.'],
+    ['Aliou D., Sénégal', 'Après la nouvelle loi, je ne pouvais plus travailler ni sortir sans risquer d\'être arrêté. Vos dons ont financé mon billet pour quitter le pays et commencer une nouvelle vie en sécurité.', 'Aliou D., Senegal', 'After the new law, I could not work or go out without risking arrest. Your donations funded my ticket to leave the country and start a new life safely.'],
+    ['Mariam K., Ouganda', 'Ma famille m\'a mise à la porte à 17 ans. Pendant deux ans, j\'ai vécu dans la peur et la misère. L\'aide que j\'ai reçue de cette organisation m\'a littéralement sauvé la vie.', 'Mariam K., Uganda', 'My family threw me out at 17. For two years I lived in fear and poverty. The help I received from this organization literally saved my life.'],
+    ['Ibrahim S., Mauritanie', 'J\'ai passé 6 mois en prison pour comportement indécent. À ma sortie, je n\'avais plus rien. Les organisations comme la vôtre sont notre seule espérance dans ce monde qui nous rejette.', 'Ibrahim S., Mauritania', 'I spent 6 months in prison for indecent conduct. When I got out, I had nothing left. Organizations like yours are our only hope in a world that rejects us.'],
+    ['Fatou B., Sénégal', 'On m\'a chassée de ma propre maison, de mon quartier. J\'ai tout perdu du jour au lendemain. Grâce à votre soutien, j\'ai pu trouver un refuge et recommencer ma vie.', 'Fatou B., Senegal', 'I was driven out of my own home and neighborhood. I lost everything overnight. Thanks to your support, I found shelter and was able to restart my life.'],
+    ['Martin L., Cameroun', 'La peur de sortir, de parler, d\'exister librement. Chaque jour est une survie. Vos dons m\'ont permis d\'accéder à un soutien psychologique dont j\'avais désespérément besoin.', 'Martin L., Cameroon', 'The fear of going out, of speaking, of existing freely. Every day is a survival. Your donations gave me access to psychological support I desperately needed.'],
+    ['Aïssatou N., Guinée', 'Rejeté par tous ceux que j\'aimais, je ne voyais plus d\'issue. Une organisation financée par des dons comme le vôtre m\'a tendu la main. Je suis toujours en vie grâce à ça.', 'Aïssatou N., Guinea', 'Rejected by everyone I loved, I could see no way out. An organization funded by donations like yours reached out. I am still alive because of that.'],
 ];
 
 $stmt = $pdo->prepare("INSERT OR IGNORE INTO versets (reference_fr, texte_fr, reference_en, texte_en, actif) VALUES (?,?,?,?,1)");
@@ -92,12 +92,12 @@ foreach ($versets as $v) {
 
 // Paramètres
 $params = [
-    ['objectif_financier', '500000'],
-    ['message_accueil_fr', 'Ensemble, offrons un sourire à chaque enfant en ce temps de Pâques. Votre don, si petit soit-il, peut changer une vie.'],
-    ['message_accueil_en', 'Together, let us bring a smile to every child this Easter. Your donation, however small, can change a life.'],
-    ['presentation_orphelinat_fr', 'Notre orphelinat accueille plus de 80 enfants âgés de 2 à 16 ans, privés de famille et de ressources. Chaque année à Pâques, nous organisons une célébration pour leur rappeler qu\'ils sont aimés et précieux.'],
-    ['presentation_orphelinat_en', 'Our orphanage welcomes more than 80 children aged 2 to 16, deprived of family and resources. Every Easter, we organize a celebration to remind them that they are loved and precious.'],
-    ['nom_orphelinat', 'Orphelinat Saint-Joseph'],
+    ['objectif_financier', '1000000'],
+    ['message_accueil_fr', 'Au Sénégal, les lois contre les personnes LGBT se durcissent. Des personnes perdent leur emploi, leur famille, leur liberté. Ensemble, agissons maintenant.'],
+    ['message_accueil_en', 'In Senegal, laws against LGBT people are tightening. People are losing their jobs, their families, their freedom. Together, let\'s act now.'],
+    ['presentation_orphelinat_fr', 'Aide LGBT Sénégal est une initiative de solidarité internationale visant à apporter un soutien concret — financier, juridique et psychologique — aux personnes LGBT au Sénégal qui font face à des persécutions croissantes. Chaque don permet d\'offrir un refuge, une aide alimentaire, un soutien légal ou un billet de sortie vers un pays sûr.'],
+    ['presentation_orphelinat_en', 'LGBT Aid Senegal is an international solidarity initiative providing concrete financial, legal and psychological support to LGBT people in Senegal facing growing persecution. Every donation helps provide shelter, food aid, legal support or a ticket to a safe country.'],
+    ['nom_orphelinat', 'Aide LGBT Sénégal'],
     ['devise', 'XAF'],
 ];
 

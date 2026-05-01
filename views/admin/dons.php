@@ -1,5 +1,5 @@
 <?php
-$titre = 'Gestion des Dons — Sourires de Pâques';
+$titre = 'Gestion des Dons — Aide LGBT Sénégal';
 $devise = $params['devise'] ?? 'XAF';
 $adminBase = $adminBase ?? 'adminpanel.php';
 ?>

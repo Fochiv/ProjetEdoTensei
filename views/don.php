@@ -1,5 +1,5 @@
 <?php
-$titre = 'Faire un don — Sourires de Pâques';
+$titre = 'Faire un don — Aide LGBT Sénégal';
 require __DIR__ . '/layout/header.php';
 $erreur = $_SESSION['erreur'] ?? null;
 unset($_SESSION['erreur']);
@@ -22,7 +22,7 @@ unset($_SESSION['otp_required'], $_SESSION['ussd_code'], $_SESSION['don_id_pendi
                         <i class="bi bi-heart-fill me-2"></i>
                         <span data-i18n="badge_don">Faire un don</span>
                     </div>
-                    <h1 class="section-title" data-i18n="don_titre">Soutenez l'Orphelinat</h1>
+                    <h1 class="section-title" data-i18n="don_titre">Soutenez la cause LGBT</h1>
                     <p class="text-body-readable" data-i18n="don_sous_titre">
                         Votre contribution est sécurisée et transparente.
                     </p>

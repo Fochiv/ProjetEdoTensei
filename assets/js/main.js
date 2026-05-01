@@ -1,5 +1,5 @@
 /**
- * Sourires de Pâques — JavaScript principal
+ * Aide LGBT Sénégal — JavaScript principal
  * Gère : thème, langue, formulaire don, graphiques
  */
 
@@ -16,9 +16,9 @@ const translations = {
         btn_donner: 'Donner maintenant',
 
         // Hero
-        hero_titre: 'Sourires de Pâques',
-        hero_sous_titre: 'Chaque don, une lumière d\'espoir dans une vie d\'enfant.',
-        btn_donner_maintenant: 'Donner maintenant',
+        hero_titre: 'Aide LGBT Sénégal',
+        hero_sous_titre: 'Votre solidarité peut sauver une vie menacée par l\'homophobie.',
+        btn_donner_maintenant: 'Soutenir maintenant',
         btn_progression: 'Voir la progression',
 
         // Stats
@@ -27,19 +27,19 @@ const translations = {
         stat_donateurs: 'Donateurs',
         stat_atteint: 'Atteint',
         progression_label: 'Progression vers l\'objectif',
-        progression_aide: 'Aidez-nous à atteindre notre objectif. Chaque contribution compte !',
+        progression_aide: 'Aidez-nous à atteindre notre objectif. Chaque contribution sauve des vies !',
 
-        // Orphelinat
-        badge_orphelinat: 'Notre orphelinat',
-        btn_soutenir: 'Soutenir l\'orphelinat',
+        // Mission
+        badge_orphelinat: 'Notre mission',
+        btn_soutenir: 'Soutenir la cause',
 
-        // Spirituel
-        badge_parole: 'Paroles Inspirantes',
-        titre_spirituel: 'La Générosité dans la Bible',
+        // Témoignages
+        badge_parole: 'Témoignages',
+        titre_spirituel: 'Ils souffrent. Ils ont besoin de vous.',
 
         // CTA
-        cta_titre: 'Votre générosité peut tout changer',
-        cta_desc: 'Un simple geste de votre part peut offrir un repas, un vêtement, un sourire — et surtout de l\'amour — à un enfant qui en a désespérément besoin.',
+        cta_titre: 'Votre solidarité peut tout changer',
+        cta_desc: 'Un simple don peut offrir un refuge, de la nourriture, un soutien juridique ou un billet de sortie à quelqu\'un dont la vie est en danger à cause de son identité.',
 
         // Contact
         badge_contact: 'Nous Contacter',
@@ -53,17 +53,17 @@ const translations = {
         contact_merci_desc: 'Contactez l\'administrateur via Telegram pour toute question ou pour notifier votre paiement.',
 
         // Footer
-        footer_description: 'Une initiative humanitaire pour offrir de la joie et de l\'espoir aux enfants orphelins à l\'occasion de Pâques.',
+        footer_description: 'Une initiative humanitaire pour soutenir les personnes LGBT au Sénégal face aux persécutions et aux durcissements des lois.',
         footer_liens: 'Liens rapides',
-        footer_parole: 'Parole de Vie',
-        footer_verset_texte: '"Dieu aime celui qui donne avec joie."',
-        footer_verset_ref: '2 Corinthiens 9:7',
-        footer_copyright: '© 2025 Sourires de Pâques. Tous droits réservés.',
+        footer_parole: 'Témoignage',
+        footer_verset_texte: '"L\'injustice quelque part est une menace pour la justice partout."',
+        footer_verset_ref: 'Martin Luther King Jr.',
+        footer_copyright: '© 2025 Aide LGBT Sénégal. Tous droits réservés.',
         footer_securise: 'Paiements sécurisés',
 
         // Formulaire don
         badge_don: 'Faire un don',
-        don_titre: 'Soutenez l\'Orphelinat',
+        don_titre: 'Soutenez la cause LGBT',
         don_sous_titre: 'Votre contribution est sécurisée et transparente.',
         etape1_titre: 'Votre identité',
         don_anonyme: 'Don Anonyme',
@@ -96,8 +96,8 @@ const translations = {
         otp_titre: 'Code OTP requis',
 
         // Merci
-        merci_titre: 'Merci pour votre générosité !',
-        merci_message: 'Votre contribution apportera de la joie à des enfants à l\'occasion de Pâques. Que Dieu vous bénisse pour cet acte d\'amour.',
+        merci_titre: 'Merci pour votre soutien !',
+        merci_message: 'Votre soutien apportera une aide concrète à des personnes LGBT au Sénégal qui en ont désespérément besoin. Merci d\'être du côté de l\'humanité et de la solidarité.',
         merci_details: 'Détails de votre don',
         merci_date: 'Date :',
         merci_montant_don: 'Montant :',
@@ -121,22 +121,22 @@ const translations = {
         nav_accueil: 'Home',
         nav_donner: 'Donate',
         btn_donner: 'Donate Now',
-        hero_titre: 'Easter Smiles',
-        hero_sous_titre: 'Every gift, a ray of hope in a child\'s life.',
-        btn_donner_maintenant: 'Donate Now',
+        hero_titre: 'LGBT Aid Senegal',
+        hero_sous_titre: 'Your solidarity can save a life threatened by homophobia.',
+        btn_donner_maintenant: 'Support Now',
         btn_progression: 'View Progress',
         stat_collecte: 'Collected',
         stat_objectif: 'Goal',
         stat_donateurs: 'Donors',
         stat_atteint: 'Reached',
         progression_label: 'Progress toward goal',
-        progression_aide: 'Help us reach our goal. Every contribution counts!',
-        badge_orphelinat: 'Our orphanage',
-        btn_soutenir: 'Support the orphanage',
-        badge_parole: 'Inspiring Words',
-        titre_spirituel: 'Generosity in the Bible',
-        cta_titre: 'Your generosity can change everything',
-        cta_desc: 'A simple gesture from you can provide a meal, clothing, a smile — and above all love — to a child who desperately needs it.',
+        progression_aide: 'Help us reach our goal. Every contribution saves lives!',
+        badge_orphelinat: 'Our mission',
+        btn_soutenir: 'Support the cause',
+        badge_parole: 'Testimonials',
+        titre_spirituel: 'They suffer. They need you.',
+        cta_titre: 'Your solidarity can change everything',
+        cta_desc: 'A simple donation can provide shelter, food, legal support or a ticket out for someone whose life is in danger because of their identity.',
         badge_contact: 'Contact Us',
         contact_titre: 'A problem or a question?',
         contact_desc: 'Contact us via Telegram if you have a payment problem or want to notify your donation.',
@@ -146,15 +146,15 @@ const translations = {
         contact_don_desc: 'In case of a payment problem, contact us on Telegram.',
         contact_merci_titre: 'Need help or a payment problem?',
         contact_merci_desc: 'Contact the administrator via Telegram for any question or to notify your payment.',
-        footer_description: 'A humanitarian initiative to bring joy and hope to orphaned children at Easter.',
+        footer_description: 'A humanitarian initiative to support LGBT people in Senegal facing persecution and restrictive laws.',
         footer_liens: 'Quick Links',
-        footer_parole: 'Word of Life',
-        footer_verset_texte: '"God loves a cheerful giver."',
-        footer_verset_ref: '2 Corinthians 9:7',
-        footer_copyright: '© 2025 Easter Smiles. All rights reserved.',
+        footer_parole: 'Testimonial',
+        footer_verset_texte: '"Injustice anywhere is a threat to justice everywhere."',
+        footer_verset_ref: 'Martin Luther King Jr.',
+        footer_copyright: '© 2025 LGBT Aid Senegal. All rights reserved.',
         footer_securise: 'Secure payments',
         badge_don: 'Make a donation',
-        don_titre: 'Support the Orphanage',
+        don_titre: 'Support the LGBT cause',
         don_sous_titre: 'Your contribution is secure and transparent.',
         etape1_titre: 'Your identity',
         don_anonyme: 'Anonymous Donation',
@@ -183,8 +183,8 @@ const translations = {
         btn_payer: 'Confirm & Pay',
         securise_label: 'Secure payment',
         otp_titre: 'OTP Code Required',
-        merci_titre: 'Thank you for your generosity!',
-        merci_message: 'Your contribution will bring joy to children this Easter. May God bless you for this act of love.',
+        merci_titre: 'Thank you for your support!',
+        merci_message: 'Your support will bring concrete help to LGBT people in Senegal who desperately need it. Thank you for standing on the side of humanity and solidarity.',
         merci_details: 'Donation Details',
         merci_date: 'Date:',
         merci_montant_don: 'Amount:',

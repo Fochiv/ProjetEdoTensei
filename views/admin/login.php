@@ -1,5 +1,5 @@
 <?php
-$titre = 'Connexion Admin — Sourires de Pâques';
+$titre = 'Connexion Admin — Aide LGBT Sénégal';
 $adminBase = $adminBase ?? 'adminpanel.php';
 ?>
 <!DOCTYPE html>
@@ -22,7 +22,7 @@ $adminBase = $adminBase ?? 'adminpanel.php';
             <div class="admin-login-avatar mx-auto mb-3">
                 <span>✝</span>
             </div>
-            <h3 class="fw-bold text-white mb-1">Sourires <span style="color:#6c5ce7;">de Pâques</span></h3>
+            <h3 class="fw-bold text-white mb-1">Aide <span style="color:#e91e8c;">LGBT</span></h3>
             <p class="text-muted small">Espace Administrateur — Accès restreint</p>
         </div>
 

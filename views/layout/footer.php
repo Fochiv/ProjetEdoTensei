@@ -8,7 +8,7 @@
             </div>
             <h3 class="fw-bold mb-3" data-i18n="contact_titre">Un problème ou une question ?</h3>
             <p class="text-body-readable mb-4" data-i18n="contact_desc">
-                Contactez-nous via Telegram si vous avez un problème de paiement ou souhaitez notifier votre don.
+                Contactez-nous via Telegram si vous avez un problème de paiement ou souhaitez en savoir plus sur notre action.
             </p>
             <a href="https://t.me/donorphelinat" target="_blank" rel="noopener" class="btn btn-donate btn-lg px-5">
                 <i class="bi bi-telegram me-2"></i>
@@ -28,11 +28,11 @@
         <div class="row g-4">
             <div class="col-md-4">
                 <div class="d-flex align-items-center gap-2 mb-3">
-                    <span class="brand-cross">✝</span>
-                    <h5 class="mb-0 brand-text">Sourires <span class="brand-accent">de Pâques</span></h5>
+                    <span class="brand-icon">🏳️‍🌈</span>
+                    <h5 class="mb-0 brand-text">Aide <span class="brand-accent">LGBT</span></h5>
                 </div>
                 <p class="footer-text small" data-i18n="footer_description">
-                    Une initiative humanitaire pour offrir de la joie et de l'espoir aux enfants orphelins à l'occasion de Pâques.
+                    Une initiative humanitaire pour soutenir les personnes LGBT au Sénégal face aux persécutions et aux durcissements des lois.
                 </p>
             </div>
             <div class="col-md-4">
@@ -44,10 +44,10 @@
                 </ul>
             </div>
             <div class="col-md-4">
-                <h6 class="text-uppercase fw-bold mb-3" data-i18n="footer_parole">Parole de Vie</h6>
+                <h6 class="text-uppercase fw-bold mb-3" data-i18n="footer_parole">Témoignage</h6>
                 <blockquote class="footer-verset">
-                    <em data-i18n="footer_verset_texte">"Dieu aime celui qui donne avec joie."</em>
-                    <footer class="blockquote-footer mt-1" data-i18n="footer_verset_ref">2 Corinthiens 9:7</footer>
+                    <em data-i18n="footer_verset_texte">"L'injustice quelque part est une menace pour la justice partout."</em>
+                    <footer class="blockquote-footer mt-1" data-i18n="footer_verset_ref">Martin Luther King Jr.</footer>
                 </blockquote>
             </div>
         </div>
@@ -55,7 +55,7 @@
         <div class="row align-items-center">
             <div class="col-md-6 text-center text-md-start">
                 <small class="footer-text" data-i18n="footer_copyright">
-                    &copy; <?= date('Y') ?> Sourires de Pâques. Tous droits réservés.
+                    &copy; <?= date('Y') ?> Aide LGBT Sénégal. Tous droits réservés.
                 </small>
             </div>
             <div class="col-md-6 text-center text-md-end mt-2 mt-md-0">

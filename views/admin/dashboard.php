@@ -1,7 +1,7 @@
 <?php
-$titre = 'Tableau de bord — Sourires de Pâques';
+$titre = 'Tableau de bord — Aide LGBT Sénégal';
 $devise = $data['params']['devise'] ?? 'XAF';
-$nomOrphelinat = $data['params']['nom_orphelinat'] ?? 'Orphelinat Saint-Joseph';
+$nomOrphelinat = $data['params']['nom_orphelinat'] ?? 'Aide LGBT Sénégal';
 $json_jour = json_encode(array_column($data['evolution_jour'], 'total'));
 $json_labels_jour = json_encode(array_column($data['evolution_jour'], 'jour'));
 $json_semaine = json_encode(array_column($data['evolution_semaine'], 'total'));

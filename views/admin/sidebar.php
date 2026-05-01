@@ -11,10 +11,10 @@ $lastLogin = $_SESSION['admin_last_login'] ?? date('d/m/Y H:i');
     <!-- Logo / Brand -->
     <div class="sidebar-brand px-4 py-3 d-flex align-items-center gap-3">
         <div class="sidebar-brand-icon">
-            <span class="brand-cross-admin">✝</span>
+            <span class="brand-cross-admin">🏳️‍🌈</span>
         </div>
         <div>
-            <div class="fw-bold text-white" style="font-size:0.95rem; line-height:1.2;">Sourires de Pâques</div>
+            <div class="fw-bold text-white" style="font-size:0.95rem; line-height:1.2;">Aide LGBT</div>
             <div class="sidebar-role-badge">Administration</div>
         </div>
     </div>

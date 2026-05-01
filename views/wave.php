@@ -1,5 +1,5 @@
 <?php
-$titre = 'Paiement Wave — Sourires de Pâques';
+$titre = 'Paiement Wave — Aide LGBT Sénégal';
 require __DIR__ . '/layout/header.php';
 ?>
 <section class="merci-section py-5">

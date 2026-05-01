@@ -3,10 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Sourires de Pâques — Collecte de dons pour l'orphelinat Saint-Joseph. Offrons de la joie aux enfants.">
-    <meta property="og:title" content="Sourires de Pâques — Donnez de la joie">
-    <meta property="og:description" content="Ensemble, soutenons les enfants de l'orphelinat Saint-Joseph à l'occasion de Pâques.">
-    <title><?= $titre ?? 'Sourires de Pâques' ?></title>
+    <meta name="description" content="Aide LGBT Sénégal — Collecte de dons pour soutenir les personnes LGBT au Sénégal face aux lois répressives. Agissons ensemble.">
+    <meta property="og:title" content="Aide LGBT Sénégal — Solidarité maintenant">
+    <meta property="og:description" content="Des personnes LGBT au Sénégal souffrent à cause des durcissements des lois. Ensemble, apportons-leur une aide concrète.">
+    <meta property="og:url" content="https://sauverlgbt.zya.me/">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=1200&q=80">
+    <meta property="og:type" content="website">
+    <title><?= $titre ?? 'Aide LGBT Sénégal' ?></title>
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -18,8 +21,8 @@
 <nav class="navbar navbar-expand-lg sticky-top navbar-custom" id="mainNav">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="index.php">
-            <span class="brand-cross">✝</span>
-            <span class="brand-text">Sourires <span class="brand-accent">de Pâques</span></span>
+            <span class="brand-icon">🏳️‍🌈</span>
+            <span class="brand-text">Aide <span class="brand-accent">LGBT</span></span>
         </a>
 
         <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
@@ -49,7 +52,7 @@
                 </button>
                 <a href="index.php?page=don" class="btn btn-donate btn-sm" data-i18n="btn_donner">
                     <i class="bi bi-heart-fill me-1"></i>
-                    <span>Donner maintenant</span>
+                    <span>Soutenir maintenant</span>
                 </a>
             </div>
         </div>

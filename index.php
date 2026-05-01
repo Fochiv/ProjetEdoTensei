@@ -1,7 +1,7 @@
 <?php
 /**
  * Point d'entrée principal - Routeur
- * Sourires de Pâques
+ * Aide LGBT Sénégal
  */
 
 // Initialisation de la session sécurisée

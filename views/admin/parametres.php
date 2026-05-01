@@ -1,5 +1,5 @@
 <?php
-$titre = 'Paramètres — Sourires de Pâques';
+$titre = 'Paramètres — Aide LGBT Sénégal';
 $adminBase = $adminBase ?? 'adminpanel.php';
 ?>
 <!DOCTYPE html>
@@ -24,7 +24,7 @@ $adminBase = $adminBase ?? 'adminpanel.php';
         <main class="admin-main flex-grow-1 p-4">
             <div class="mb-4">
                 <h2 class="fw-bold mb-1">Paramètres du Site</h2>
-                <p class="text-muted small mb-0">Configurez les informations du site et de l'orphelinat</p>
+                <p class="text-muted small mb-0">Configurez les informations du site et de la cause</p>
             </div>
 
             <?php if ($succes): ?>
@@ -45,7 +45,7 @@ $adminBase = $adminBase ?? 'adminpanel.php';
                             <input type="hidden" name="action" value="parametres_site">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label">Nom de l'orphelinat</label>
+                                    <label class="form-label">Nom de la cause</label>
                                     <input type="text" name="nom_orphelinat" class="form-control"
                                            value="<?= htmlspecialchars($params['nom_orphelinat'] ?? '') ?>" required>
                                 </div>
@@ -71,11 +71,11 @@ $adminBase = $adminBase ?? 'adminpanel.php';
                                     <textarea name="message_accueil_en" class="form-control" rows="3"><?= htmlspecialchars($params['message_accueil_en'] ?? '') ?></textarea>
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label">Présentation de l'orphelinat (Français)</label>
+                                    <label class="form-label">Présentation de la cause (Français)</label>
                                     <textarea name="presentation_orphelinat_fr" class="form-control" rows="4"><?= htmlspecialchars($params['presentation_orphelinat_fr'] ?? '') ?></textarea>
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label">Présentation de l'orphelinat (English)</label>
+                                    <label class="form-label">Présentation de la cause (English)</label>
                                     <textarea name="presentation_orphelinat_en" class="form-control" rows="4"><?= htmlspecialchars($params['presentation_orphelinat_en'] ?? '') ?></textarea>
                                 </div>
                             </div>

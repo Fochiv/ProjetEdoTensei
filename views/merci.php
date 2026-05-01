@@ -1,5 +1,5 @@
 <?php
-$titre = 'Merci pour votre don — Sourires de Pâques';
+$titre = 'Merci pour votre soutien — Aide LGBT Sénégal';
 require __DIR__ . '/layout/header.php';
 $estEnAttente = ($don && $don['statut'] === 'en_attente' && $don['methode_paiement'] === 'api_mobile_money');
 $donId = $don['id'] ?? 0;
@@ -31,8 +31,8 @@ $donId = $don['id'] ?? 0;
                 </div>
 
                 <p class="lead text-body-readable mb-4" data-i18n="merci_message">
-                    Votre contribution apportera de la joie à des enfants à l'occasion de Pâques.
-                    Que Dieu vous bénisse pour cet acte d'amour.
+                    Votre soutien apportera une aide concrète à des personnes LGBT au Sénégal qui en ont désespérément besoin.
+                    Merci d'être du côté de l'humanité et de la solidarité.
                 </p>
 
                 <!-- Détails du don -->
@@ -124,24 +124,16 @@ $donId = $don['id'] ?? 0;
                 </div>
                 <?php endif; ?>
 
-                <!-- Verset de bénédiction -->
-                <?php if ($verset): ?>
+                <!-- Message de solidarité -->
                 <div class="merci-verset p-4 rounded-4 mb-4">
-                    <div class="merci-verset-icon mb-3">✝</div>
+                    <div class="merci-verset-icon mb-3">🏳️‍🌈</div>
                     <blockquote>
-                        <em class="fs-5 d-block mb-2"
-                            data-lang-fr="<?= htmlspecialchars($verset['texte_fr']) ?>"
-                            data-lang-en="<?= htmlspecialchars($verset['texte_en']) ?>">
-                            "<?= htmlspecialchars($verset['texte_fr']) ?>"
+                        <em class="fs-5 d-block mb-2">
+                            "Chaque acte de solidarité est une lumière dans l'obscurité. Vous venez d'en allumer une."
                         </em>
-                        <cite class="text-warning"
-                              data-lang-fr="<?= htmlspecialchars($verset['reference_fr']) ?>"
-                              data-lang-en="<?= htmlspecialchars($verset['reference_en']) ?>">
-                            — <?= htmlspecialchars($verset['reference_fr']) ?>
-                        </cite>
+                        <cite class="text-warning">— Aide LGBT Sénégal</cite>
                     </blockquote>
                 </div>
-                <?php endif; ?>
 
                 <!-- Actions -->
                 <div class="d-flex gap-3 justify-content-center flex-wrap mb-5">

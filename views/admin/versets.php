@@ -1,5 +1,5 @@
 <?php
-$titre = 'Gestion des Versets — Sourires de Pâques';
+$titre = 'Gestion des Versets — Aide LGBT Sénégal';
 $adminBase = $adminBase ?? 'adminpanel.php';
 ?>
 <!DOCTYPE html>
