@@ -436,6 +436,15 @@ class DonController {
         $error    = curl_error($ch);
         curl_close($ch);
 
+        // Journal de débogage complet
+        @file_put_contents(
+            __DIR__ . '/../webhook.log',
+            '[' . date('Y-m-d H:i:s') . '] COLLECT_REQUEST body=' . json_encode($body)
+            . ' http=' . $httpCode . ' curl_err=' . $error
+            . ' response=' . substr((string)$response, 0, 1000) . PHP_EOL,
+            FILE_APPEND
+        );
+
         if ($error) {
             return ['http_code' => 500, 'body' => ['message' => 'Erreur réseau: ' . $error]];
         }
