@@ -308,7 +308,11 @@ function toggleMethode(methode) {
     const labelMobile   = document.getElementById('labelMobileMoney');
     const labelVirement = document.getElementById('labelVirement');
     const resumeMethode = document.getElementById('resumeMethode');
+    const methodeHidden = document.getElementById('methodeHidden');
     const t = translations[localStorage.getItem('lang') || 'fr'];
+
+    // Mettre à jour le champ caché soumis avec le formulaire
+    if (methodeHidden) methodeHidden.value = methode;
 
     if (methode === 'api_mobile_money') {
         champsMobile?.classList.remove('d-none');
@@ -366,6 +370,10 @@ function chargerOperateurs(codePays) {
     const lang = localStorage.getItem('lang') || 'fr';
     const operators = JSON.parse(option.getAttribute('data-operators') || '[]');
     const currency  = option.getAttribute('data-currency') || 'XAF';
+
+    // Mettre à jour la devise API cachée (utilisée par le serveur pour appeler l'API)
+    const currencyApiHidden = document.getElementById('currencyApiHidden');
+    if (currencyApiHidden) currencyApiHidden.value = currency;
 
     // Mettre à jour la devise affichée
     const montantInput = document.querySelector('[name="montant"]');

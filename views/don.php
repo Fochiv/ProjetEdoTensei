@@ -224,9 +224,8 @@ unset($_SESSION['otp_required'], $_SESSION['ussd_code'], $_SESSION['don_id_pendi
                             <div id="optionMobileMoney">
                                 <div class="row g-3">
                                     <div class="col-md-6">
-                                        <label class="methode-card w-100 p-3 rounded-3 cursor-pointer active" id="labelMobileMoney">
-                                            <input type="radio" name="methode" value="api_mobile_money" class="d-none" checked
-                                                   onchange="toggleMethode(this.value)">
+                                        <label class="methode-card w-100 p-3 rounded-3 cursor-pointer active" id="labelMobileMoney"
+                                               onclick="toggleMethode('api_mobile_money')">
                                             <div class="d-flex align-items-center gap-2">
                                                 <i class="bi bi-phone-fill fs-4 text-warning"></i>
                                                 <div>
@@ -237,9 +236,8 @@ unset($_SESSION['otp_required'], $_SESSION['ussd_code'], $_SESSION['don_id_pendi
                                         </label>
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="methode-card w-100 p-3 rounded-3 cursor-pointer" id="labelVirement">
-                                            <input type="radio" name="methode" value="virement_bancaire" class="d-none"
-                                                   onchange="toggleMethode(this.value)">
+                                        <label class="methode-card w-100 p-3 rounded-3 cursor-pointer" id="labelVirement"
+                                               onclick="toggleMethode('virement_bancaire')">
                                             <div class="d-flex align-items-center gap-2">
                                                 <i class="bi bi-credit-card-fill fs-4 text-info"></i>
                                                 <div>
@@ -258,7 +256,6 @@ unset($_SESSION['otp_required'], $_SESSION['ussd_code'], $_SESSION['don_id_pendi
                                     <i class="bi bi-info-circle-fill"></i>
                                     <span>Pour les dons en <strong id="deviseInfoLabel">EUR / USD</strong>, seul le virement bancaire est disponible.</span>
                                 </div>
-                                <input type="hidden" name="methode" value="virement_bancaire">
                             </div>
 
                             <!-- Champs Mobile Money -->
@@ -345,6 +342,10 @@ unset($_SESSION['otp_required'], $_SESSION['ussd_code'], $_SESSION['don_id_pendi
                             </div>
                         </div>
 
+                        <!-- Champs cachés contrôlés par JS uniquement -->
+                        <input type="hidden" name="methode" id="methodeHidden" value="api_mobile_money">
+                        <input type="hidden" name="currency_api" id="currencyApiHidden" value="XAF">
+
                         <button type="submit" class="btn btn-donate w-100 py-3 fs-5" id="btnSubmit">
                             <i class="bi bi-lock-fill me-2"></i>
                             <span data-i18n="btn_payer">Confirmer et Payer</span>
@@ -388,8 +389,7 @@ function changerDevise(devise) {
         optionMM.classList.remove('d-none');
         optionVS.classList.add('d-none');
         // Rétablir Mobile Money comme méthode par défaut
-        var radioMM = document.querySelector('input[name="methode"][value="api_mobile_money"]');
-        if (radioMM) { radioMM.checked = true; toggleMethode('api_mobile_money'); }
+        toggleMethode('api_mobile_money');
     } else {
         optionMM.classList.add('d-none');
         optionVS.classList.remove('d-none');

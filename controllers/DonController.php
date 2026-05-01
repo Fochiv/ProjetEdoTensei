@@ -51,6 +51,9 @@ class DonController {
         $operateur     = htmlspecialchars(trim($_POST['operateur'] ?? ''));
         $code_pays_tel = htmlspecialchars(trim($_POST['code_pays_tel'] ?? ''));
         $otp           = htmlspecialchars(trim($_POST['otp'] ?? ''));
+        // Devise réelle du pays pour l'API (XAF, XOF, GNF, CDF…) — différente de la devise d'affichage
+        $currency_api  = strtoupper(trim($_POST['currency_api'] ?? 'XAF'));
+        if (!preg_match('/^[A-Z]{3}$/', $currency_api)) $currency_api = 'XAF';
         $notify_url    = (isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . '/index.php?page=webhook';
 
         if ($montant <= 0) {
@@ -81,12 +84,12 @@ class DonController {
         ]);
 
         // ============================================================
-        // PAIEMENT VIA API ASHTECH PAY (Mobile Money XAF uniquement)
+        // PAIEMENT VIA API ASHTECH PAY (Mobile Money — tous pays supportés)
         // ============================================================
-        if ($methode === 'api_mobile_money' && $devise === 'XAF') {
+        if ($methode === 'api_mobile_money') {
             $resultat = $this->appelApiPaiement([
                 'amount'       => $montant,
-                'currency'     => 'XAF',
+                'currency'     => $currency_api,
                 'phone'        => $telephone,
                 'operator'     => $operateur,
                 'country_code' => $code_pays_tel,

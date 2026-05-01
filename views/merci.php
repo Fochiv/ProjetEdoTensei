@@ -1,11 +1,12 @@
 <?php
 $titre = 'Merci pour votre soutien — Aide LGBT Sénégal';
 require __DIR__ . '/layout/header.php';
-$devise       = $don['devise'] ?? 'XAF';
-$estVirement  = ($don && $don['methode_paiement'] === 'virement_bancaire');
-$estMobileMM  = ($don && $don['statut'] === 'en_attente' && $don['methode_paiement'] === 'api_mobile_money');
-$estEnAttente = ($don && $don['statut'] === 'en_attente');
-$donId        = $don['id'] ?? 0;
+$devise          = $don['devise'] ?? 'XAF';
+$estVirement     = ($don && $don['methode_paiement'] === 'virement_bancaire');
+$estMobileMM     = ($don && $don['statut'] === 'en_attente' && $don['methode_paiement'] === 'api_mobile_money');
+$estEnAttente    = ($don && $don['statut'] === 'en_attente');
+$donId           = $don['id'] ?? 0;
+$showSuccesAlert = (!empty($_GET['ok']) && $don && $don['statut'] === 'succes');
 ?>
 
 <section class="merci-section py-5">
@@ -21,7 +22,7 @@ $donId        = $don['id'] ?? 0;
 
                 <h1 class="merci-titre mb-3" data-i18n="merci_titre" id="merciTitre">Merci pour votre générosité !</h1>
 
-                <div id="alertSucces" class="alert alert-success d-none mb-3 fw-semibold fs-5" role="alert">
+                <div id="alertSucces" class="alert alert-success <?= $showSuccesAlert ? '' : 'd-none' ?> mb-3 fw-semibold fs-5" role="alert">
                     <i class="bi bi-check-circle-fill me-2"></i>
                     Votre transaction a été validée avec succès !
                 </div>
@@ -229,17 +230,19 @@ $donId        = $don['id'] ?? 0;
 
     function onSuccess() {
         stopAll();
+        // Afficher un message de succès rapide avant le rechargement
         var za = document.getElementById('zoneAttente');
-        if (za) za.classList.add('d-none');
-        var alertS = document.getElementById('alertSucces');
-        if (alertS) alertS.classList.remove('d-none');
-        var alertE = document.getElementById('alertEchec');
-        if (alertE) alertE.classList.add('d-none');
+        if (za) {
+            za.className = 'alert alert-success mt-3 mb-0';
+            za.innerHTML = '<div class="d-flex align-items-center gap-3"><div class="fs-3">✅</div><div><div class="fw-bold">Paiement confirmé !</div><div class="small">Redirection en cours...</div></div></div>';
+        }
         var badge = document.getElementById('statutBadge');
         if (badge) { badge.className = 'badge bg-success'; badge.innerHTML = '<i class="bi bi-check me-1"></i>Confirmé'; }
-        var circle = document.getElementById('merciCircle');
-        if (circle) circle.style.background = 'linear-gradient(135deg, #22c55e, #16a34a)';
         window.scrollTo({top: 0, behavior: 'smooth'});
+        // Rechargement propre après 1.8 s → PHP affiche la page de remerciement en état "confirmé"
+        setTimeout(function() {
+            window.location.href = 'index.php?page=merci&don_id=' + donId + '&ok=1';
+        }, 1800);
     }
 
     function onEchec() {
