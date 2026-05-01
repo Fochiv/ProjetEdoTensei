@@ -1,8 +1,11 @@
 <?php
 $titre = 'Merci pour votre soutien — Aide LGBT Sénégal';
 require __DIR__ . '/layout/header.php';
-$estEnAttente = ($don && $don['statut'] === 'en_attente' && $don['methode_paiement'] === 'api_mobile_money');
-$donId = $don['id'] ?? 0;
+$devise       = $don['devise'] ?? 'XAF';
+$estVirement  = ($don && $don['methode_paiement'] === 'virement_bancaire');
+$estMobileMM  = ($don && $don['statut'] === 'en_attente' && $don['methode_paiement'] === 'api_mobile_money');
+$estEnAttente = ($don && $don['statut'] === 'en_attente');
+$donId        = $don['id'] ?? 0;
 ?>
 
 <section class="merci-section py-5">
@@ -18,13 +21,11 @@ $donId = $don['id'] ?? 0;
 
                 <h1 class="merci-titre mb-3" data-i18n="merci_titre" id="merciTitre">Merci pour votre générosité !</h1>
 
-                <!-- Message de confirmation succès (caché par défaut, affiché par JS) -->
                 <div id="alertSucces" class="alert alert-success d-none mb-3 fw-semibold fs-5" role="alert">
                     <i class="bi bi-check-circle-fill me-2"></i>
                     Votre transaction a été validée avec succès !
                 </div>
 
-                <!-- Message echec (caché par défaut) -->
                 <div id="alertEchec" class="alert alert-danger d-none mb-3" role="alert">
                     <i class="bi bi-x-circle-fill me-2"></i>
                     La transaction a échoué ou a été annulée. Veuillez réessayer.
@@ -35,7 +36,6 @@ $donId = $don['id'] ?? 0;
                     Merci d'être du côté de l'humanité et de la solidarité.
                 </p>
 
-                <!-- Détails du don -->
                 <?php if ($don): ?>
                 <div class="merci-details p-4 rounded-4 text-start mb-4">
                     <h5 class="fw-bold mb-3 text-center" data-i18n="merci_details">Détails de votre don</h5>
@@ -47,13 +47,13 @@ $donId = $don['id'] ?? 0;
                         <div class="col-6">
                             <small class="text-muted" data-i18n="merci_montant_don">Montant :</small>
                             <div class="fw-semibold text-warning fs-5">
-                                <?= number_format($don['montant'], 0, ',', ' ') ?> XAF
+                                <?= number_format($don['montant'], 2, ',', ' ') ?> <?= htmlspecialchars($devise) ?>
                             </div>
                         </div>
                         <div class="col-6">
                             <small class="text-muted" data-i18n="merci_methode_don">Méthode :</small>
                             <div class="fw-semibold">
-                                <?= $don['methode_paiement'] === 'api_mobile_money' ? 'Mobile Money' : 'Carte Bancaire' ?>
+                                <?= $don['methode_paiement'] === 'api_mobile_money' ? 'Mobile Money' : 'Carte Bancaire / Virement' ?>
                             </div>
                         </div>
                         <?php if (!empty($don['telephone'])): ?>
@@ -91,8 +91,34 @@ $donId = $don['id'] ?? 0;
                         <?php endif; ?>
                     </div>
 
-                    <?php if ($estEnAttente): ?>
-                    <!-- Compteur + message d'attente (affiché uniquement si en attente) -->
+                    <?php if ($estEnAttente && $estVirement): ?>
+                    <!-- Zone d'attente virement bancaire (admin valide) -->
+                    <div id="zoneAttente" class="alert alert-warning mt-3 mb-0">
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold mb-1">
+                                    <i class="bi bi-credit-card me-2"></i>
+                                    Votre virement est en attente de validation par un administrateur.
+                                </div>
+                                <div class="small text-muted">Cette page se met à jour automatiquement. Vous serez notifié dès la confirmation.</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="spinner-border text-warning" role="status" style="width:2rem;height:2rem;">
+                                    <span class="visually-hidden">Attente...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3 p-2 rounded-2" style="background:rgba(0,0,0,0.1);">
+                            <small>
+                                <i class="bi bi-telegram me-1"></i>
+                                Pour accélérer la validation, contactez-nous :
+                                <a href="https://t.me/AideLGBT" target="_blank" class="text-warning fw-semibold">t.me/AideLGBT</a>
+                                — +1 3434780351
+                            </small>
+                        </div>
+                    </div>
+                    <?php elseif ($estMobileMM): ?>
+                    <!-- Zone d'attente Mobile Money -->
                     <div id="zoneAttente" class="alert alert-info mt-3 mb-0">
                         <div class="d-flex align-items-center gap-3 flex-wrap">
                             <div class="flex-grow-1">
@@ -115,7 +141,6 @@ $donId = $don['id'] ?? 0;
                     </div>
                     <?php endif; ?>
 
-                    <!-- Bouton réessayer (caché par défaut, affiché en cas d'échec) -->
                     <div id="zoneRetry" class="d-none mt-3 text-center">
                         <a href="index.php?page=don" class="btn btn-donate px-4 py-2">
                             <i class="bi bi-arrow-clockwise me-2"></i>Réessayer le paiement
@@ -156,12 +181,12 @@ $donId = $don['id'] ?? 0;
                     <p class="text-body-readable small mb-3" data-i18n="contact_merci_desc">
                         Contactez l'administrateur via Telegram pour toute question ou pour notifier votre paiement.
                     </p>
-                    <a href="https://t.me/donorphelinat" target="_blank" class="btn btn-donate px-4">
-                        <i class="bi bi-telegram me-2"></i>Telegram : +1 902 812 0154
+                    <a href="https://t.me/AideLGBT" target="_blank" class="btn btn-donate px-4">
+                        <i class="bi bi-telegram me-2"></i>Telegram : +1 3434780351
                     </a>
                     <p class="text-muted small mt-2 mb-0">
                         <i class="bi bi-link-45deg me-1"></i>
-                        <a href="https://t.me/donorphelinat" target="_blank" class="text-warning text-decoration-none">t.me/donorphelinat</a>
+                        <a href="https://t.me/AideLGBT" target="_blank" class="text-warning text-decoration-none">t.me/AideLGBT</a>
                     </p>
                 </div>
 
@@ -177,21 +202,22 @@ $donId = $don['id'] ?? 0;
 <?php if ($estEnAttente && $donId > 0): ?>
 <script>
 (function() {
-    var donId        = <?= (int)$donId ?>;
-    var totalSecs    = 480; // 8 minutes
-    var remaining    = totalSecs;
-    var pollingDone  = false;
-    var intervalId   = null;
-    var counterId    = null;
+    var donId       = <?= (int)$donId ?>;
+    var estVirement = <?= $estVirement ? 'true' : 'false' ?>;
+    var totalSecs   = 480;
+    var remaining   = totalSecs;
+    var pollingDone = false;
+    var intervalId  = null;
+    var counterId   = null;
 
     function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
     function renderCompteur() {
+        var el  = document.getElementById('compteurAffichage');
+        var bar = document.getElementById('compteurBar');
         var mins = Math.floor(remaining / 60);
         var secs = remaining % 60;
-        var el = document.getElementById('compteurAffichage');
-        var bar = document.getElementById('compteurBar');
-        if (el) el.textContent = pad(mins) + ':' + pad(secs);
+        if (el)  el.textContent = pad(mins) + ':' + pad(secs);
         if (bar) bar.style.width = ((remaining / totalSecs) * 100) + '%';
     }
 
@@ -205,25 +231,14 @@ $donId = $don['id'] ?? 0;
         stopAll();
         var za = document.getElementById('zoneAttente');
         if (za) za.classList.add('d-none');
-
-        var zr = document.getElementById('zoneRetry');
-        if (zr) zr.classList.add('d-none');
-
         var alertS = document.getElementById('alertSucces');
         if (alertS) alertS.classList.remove('d-none');
-
         var alertE = document.getElementById('alertEchec');
         if (alertE) alertE.classList.add('d-none');
-
         var badge = document.getElementById('statutBadge');
-        if (badge) {
-            badge.className = 'badge bg-success';
-            badge.innerHTML = '<i class="bi bi-check me-1"></i>Confirmé';
-        }
-
+        if (badge) { badge.className = 'badge bg-success'; badge.innerHTML = '<i class="bi bi-check me-1"></i>Confirmé'; }
         var circle = document.getElementById('merciCircle');
         if (circle) circle.style.background = 'linear-gradient(135deg, #22c55e, #16a34a)';
-
         window.scrollTo({top: 0, behavior: 'smooth'});
     }
 
@@ -231,37 +246,13 @@ $donId = $don['id'] ?? 0;
         stopAll();
         var za = document.getElementById('zoneAttente');
         if (za) za.classList.add('d-none');
-
         var alertE = document.getElementById('alertEchec');
         if (alertE) alertE.classList.remove('d-none');
-
         var badge = document.getElementById('statutBadge');
-        if (badge) {
-            badge.className = 'badge bg-danger';
-            badge.innerHTML = '<i class="bi bi-x me-1"></i>Échoué';
-        }
-
+        if (badge) { badge.className = 'badge bg-danger'; badge.innerHTML = '<i class="bi bi-x me-1"></i>Échoué'; }
         var zr = document.getElementById('zoneRetry');
         if (zr) zr.classList.remove('d-none');
-
         window.scrollTo({top: 0, behavior: 'smooth'});
-    }
-
-    function onTimeout() {
-        // Compteur arrivé à 0 : on demande au serveur de marquer en échec
-        // (avec une dernière vérification API)
-        fetch('index.php?page=marquer_echec&don_id=' + donId)
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-                if (data && data.statut === 'succes') {
-                    onSuccess();
-                } else {
-                    onEchec();
-                }
-            })
-            .catch(function() {
-                onEchec();
-            });
     }
 
     function checkStatut() {
@@ -270,33 +261,37 @@ $donId = $don['id'] ?? 0;
             .then(function(r) { return r.json(); })
             .then(function(data) {
                 if (!data) return;
-                if (data.statut === 'succes') {
-                    onSuccess();
-                } else if (data.statut === 'echec') {
-                    onEchec();
-                }
+                if (data.statut === 'succes') { onSuccess(); }
+                else if (data.statut === 'echec') { onEchec(); }
             })
-            .catch(function() { /* on continue */ });
+            .catch(function() {});
     }
 
-    // Polling toutes les 3 secondes
-    intervalId = setInterval(checkStatut, 3000);
+    // Pour Mobile Money : compteur + timeout
+    if (!estVirement) {
+        renderCompteur();
+        counterId = setInterval(function() {
+            remaining--;
+            if (remaining <= 0) {
+                remaining = 0;
+                renderCompteur();
+                stopAll();
+                fetch('index.php?page=marquer_echec&don_id=' + donId)
+                    .then(function(r) { return r.json(); })
+                    .then(function(data) {
+                        if (data && data.statut === 'succes') { onSuccess(); }
+                        else { onEchec(); }
+                    })
+                    .catch(function() { onEchec(); });
+            } else {
+                renderCompteur();
+            }
+        }, 1000);
+    }
 
-    // Compteur chaque seconde
-    renderCompteur();
-    counterId = setInterval(function() {
-        remaining--;
-        if (remaining <= 0) {
-            remaining = 0;
-            renderCompteur();
-            stopAll();
-            onTimeout();
-        } else {
-            renderCompteur();
-        }
-    }, 1000);
-
-    // Première vérification immédiate
+    // Polling toutes les 4 secondes (virement : polling long, pas de timeout)
+    var pollingInterval = estVirement ? 4000 : 3000;
+    intervalId = setInterval(checkStatut, pollingInterval);
     checkStatut();
 })();
 </script>

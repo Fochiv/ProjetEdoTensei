@@ -24,6 +24,13 @@ $adminBase = $adminBase ?? 'adminpanel.php';
         </header>
         <main class="admin-main flex-grow-1 p-4">
 
+            <div id="toastConfirm" class="position-fixed top-0 end-0 p-3" style="z-index:9999;display:none;">
+                <div class="toast align-items-center text-bg-success border-0 show">
+                    <div class="d-flex"><div class="toast-body" id="toastMsg">Action effectuée.</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="document.getElementById('toastConfirm').style.display='none'"></button></div>
+                </div>
+            </div>
+
             <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
                 <div>
                     <h2 class="fw-bold mb-1">Gestion des Dons</h2>
@@ -73,14 +80,19 @@ $adminBase = $adminBase ?? 'adminpanel.php';
                                 <th>Méthode</th>
                                 <th>Référence</th>
                                 <th>Statut</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                         <?php if (empty($dons)): ?>
-                            <tr><td colspan="8" class="text-center text-muted py-5">Aucun don trouvé.</td></tr>
+                            <tr><td colspan="9" class="text-center text-muted py-5">Aucun don trouvé.</td></tr>
                         <?php else: ?>
                             <?php foreach ($dons as $d): ?>
-                            <tr>
+                            <?php
+                            $donDevise = $d['devise'] ?? 'XAF';
+                            $peutValider = ($d['statut'] === 'en_attente' && $d['methode_paiement'] === 'virement_bancaire');
+                            ?>
+                            <tr id="row-<?= $d['id'] ?>">
                                 <td><small class="text-muted">#<?= $d['id'] ?></small></td>
                                 <td><small><?= date('d/m/Y H:i', strtotime($d['created_at'])) ?></small></td>
                                 <td>
@@ -99,7 +111,9 @@ $adminBase = $adminBase ?? 'adminpanel.php';
                                         <?= $d['ville'] ? '/ ' . htmlspecialchars($d['ville']) : '' ?>
                                     </small>
                                 </td>
-                                <td class="fw-bold text-warning"><?= number_format($d['montant'], 0, ',', ' ') ?> <?= $devise ?></td>
+                                <td class="fw-bold text-warning">
+                                    <?= number_format($d['montant'], 2, ',', ' ') ?> <?= htmlspecialchars($donDevise) ?>
+                                </td>
                                 <td>
                                     <?php if ($d['methode_paiement'] === 'api_mobile_money'): ?>
                                         <span class="badge bg-warning text-dark">
@@ -113,16 +127,32 @@ $adminBase = $adminBase ?? 'adminpanel.php';
                                     <?php endif; ?>
                                 </td>
                                 <td><small class="text-muted font-monospace"><?= htmlspecialchars($d['reference_transaction'] ?: '—') ?></small></td>
-                                <td style="white-space:nowrap;">
+                                <td style="white-space:nowrap;" id="statut-<?= $d['id'] ?>">
                                     <?php
-                                    $badges = ['succes' => 'success', 'echec' => 'danger', 'en_attente' => 'warning'];
-                                    $labels = ['succes' => 'Confirmé', 'echec' => 'Échoué', 'en_attente' => 'En attente'];
+                                    $badges     = ['succes' => 'success', 'echec' => 'danger', 'en_attente' => 'warning'];
+                                    $labels     = ['succes' => 'Confirmé', 'echec' => 'Échoué', 'en_attente' => 'En attente'];
                                     $textColors = ['en_attente' => ' text-dark'];
                                     $s = $d['statut'] ?? 'en_attente';
                                     ?>
                                     <span class="badge bg-<?= $badges[$s] ?? 'secondary' ?><?= $textColors[$s] ?? '' ?>">
                                         <?= $labels[$s] ?? $s ?>
                                     </span>
+                                </td>
+                                <td id="actions-<?= $d['id'] ?>">
+                                    <?php if ($peutValider): ?>
+                                    <div class="d-flex gap-1 flex-nowrap">
+                                        <button class="btn btn-sm btn-success" title="Valider ce virement"
+                                                onclick="validerDon(<?= $d['id'] ?>)">
+                                            <i class="bi bi-check-lg"></i> Valider
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" title="Rejeter ce virement"
+                                                onclick="rejeterDon(<?= $d['id'] ?>)">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </div>
+                                    <?php else: ?>
+                                    <span class="text-muted small">—</span>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
@@ -140,23 +170,66 @@ $adminBase = $adminBase ?? 'adminpanel.php';
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+var adminBase = '<?= addslashes($adminBase) ?>';
+// Determine correct action page names based on entry point
+var confirmerPage = (adminBase.indexOf('adminpanel') !== -1) ? 'confirmer_don' : 'admin_confirmer_don';
+var rejeterPage   = (adminBase.indexOf('adminpanel') !== -1) ? 'rejeter_don'   : 'admin_rejeter_don';
+
+function showToast(msg, type) {
+    var t = document.getElementById('toastConfirm');
+    var d = t.querySelector('.toast');
+    var m = document.getElementById('toastMsg');
+    d.className = 'toast align-items-center text-bg-' + (type||'success') + ' border-0 show';
+    m.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(function(){ t.style.display = 'none'; }, 3500);
+}
+
+function validerDon(donId) {
+    if (!confirm('Confirmer ce virement comme reçu et valide ?')) return;
+    fetch(adminBase + '?page=' + confirmerPage + '&don_id=' + donId)
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+            if (data.ok) {
+                document.getElementById('statut-' + donId).innerHTML =
+                    '<span class="badge bg-success">Confirmé</span>';
+                document.getElementById('actions-' + donId).innerHTML =
+                    '<span class="text-muted small">—</span>';
+                showToast('Don #' + donId + ' validé avec succès.', 'success');
+            } else {
+                showToast('Erreur : ' + (data.message || 'Impossible de valider.'), 'danger');
+            }
+        })
+        .catch(function(){ showToast('Erreur réseau.', 'danger'); });
+}
+
+function rejeterDon(donId) {
+    if (!confirm('Rejeter ce virement ? Le don sera marqué comme échoué.') ) return;
+    fetch(adminBase + '?page=' + rejeterPage + '&don_id=' + donId)
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+            if (data.ok) {
+                document.getElementById('statut-' + donId).innerHTML =
+                    '<span class="badge bg-danger">Échoué</span>';
+                document.getElementById('actions-' + donId).innerHTML =
+                    '<span class="text-muted small">—</span>';
+                showToast('Don #' + donId + ' rejeté.', 'danger');
+            } else {
+                showToast('Erreur : ' + (data.message || 'Impossible de rejeter.'), 'danger');
+            }
+        })
+        .catch(function(){ showToast('Erreur réseau.', 'danger'); });
+}
+
 function toggleTheme() {
     const html = document.documentElement;
     const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     html.setAttribute('data-theme', next);
     localStorage.setItem('theme', next);
-    const icon = document.getElementById('themeIconAdmin');
-    const text = document.getElementById('themeTextAdmin');
-    if (icon) icon.className = next === 'dark' ? 'bi bi-sun' : 'bi bi-moon';
-    if (text) text.textContent = next === 'dark' ? 'Mode clair' : 'Mode sombre';
 }
 (function(){
     const saved = localStorage.getItem('theme') || 'dark';
     document.documentElement.setAttribute('data-theme', saved);
-    const icon = document.getElementById('themeIconAdmin');
-    const text = document.getElementById('themeTextAdmin');
-    if (icon) icon.className = saved === 'dark' ? 'bi bi-sun' : 'bi bi-moon';
-    if (text) text.textContent = saved === 'dark' ? 'Mode clair' : 'Mode sombre';
 })();
 </script>
 </body>

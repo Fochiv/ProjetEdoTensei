@@ -29,6 +29,7 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS dons (
     telephone TEXT,
     email TEXT,
     montant REAL NOT NULL,
+    devise TEXT DEFAULT 'XAF',
     methode_paiement TEXT DEFAULT 'api_mobile_money',
     operateur TEXT,
     code_pays_tel TEXT,

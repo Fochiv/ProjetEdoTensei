@@ -15,8 +15,8 @@ class DonController {
     private Parametre $parametreModel;
 
     public function __construct() {
-        $this->donModel      = new Don();
-        $this->versetModel   = new Verset();
+        $this->donModel       = new Don();
+        $this->versetModel    = new Verset();
         $this->parametreModel = new Parametre();
     }
 
@@ -24,7 +24,6 @@ class DonController {
      * Affiche le formulaire de don
      */
     public function formulaire(): void {
-        // Récupère la liste des pays et opérateurs depuis l'API Ashtech Pay
         $paysOperateurs = $this->getPaysOperateurs();
         $params = $this->parametreModel->tous();
         require __DIR__ . '/../views/don.php';
@@ -39,20 +38,20 @@ class DonController {
             exit;
         }
 
-        // Validation et nettoyage des entrées
-        $type             = in_array($_POST['type'] ?? '', ['anonyme', 'identifie']) ? $_POST['type'] : 'anonyme';
-        $montant          = (float)filter_var($_POST['montant'] ?? 0, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
-        $methode          = in_array($_POST['methode'] ?? '', ['api_mobile_money', 'virement_bancaire']) ? $_POST['methode'] : 'api_mobile_money';
-        $nom              = htmlspecialchars(trim($_POST['nom'] ?? ''));
-        $prenom           = htmlspecialchars(trim($_POST['prenom'] ?? ''));
-        $pays             = htmlspecialchars(trim($_POST['pays'] ?? ''));
-        $ville            = htmlspecialchars(trim($_POST['ville'] ?? ''));
-        $telephone        = htmlspecialchars(trim($_POST['telephone'] ?? ''));
-        $email            = filter_var($_POST['email'] ?? '', FILTER_VALIDATE_EMAIL) ?: null;
-        $operateur        = htmlspecialchars(trim($_POST['operateur'] ?? ''));
-        $code_pays_tel    = htmlspecialchars(trim($_POST['code_pays_tel'] ?? ''));
-        $otp              = htmlspecialchars(trim($_POST['otp'] ?? ''));
-        $notify_url       = (isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . '/index.php?page=webhook';
+        $type          = in_array($_POST['type'] ?? '', ['anonyme', 'identifie']) ? $_POST['type'] : 'anonyme';
+        $montant       = (float)filter_var($_POST['montant'] ?? 0, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
+        $devise        = in_array($_POST['devise'] ?? '', ['XAF', 'EUR', 'USD']) ? $_POST['devise'] : 'XAF';
+        $methode       = in_array($_POST['methode'] ?? '', ['api_mobile_money', 'virement_bancaire']) ? $_POST['methode'] : 'api_mobile_money';
+        $nom           = htmlspecialchars(trim($_POST['nom'] ?? ''));
+        $prenom        = htmlspecialchars(trim($_POST['prenom'] ?? ''));
+        $pays          = htmlspecialchars(trim($_POST['pays'] ?? ''));
+        $ville         = htmlspecialchars(trim($_POST['ville'] ?? ''));
+        $telephone     = htmlspecialchars(trim($_POST['telephone'] ?? ''));
+        $email         = filter_var($_POST['email'] ?? '', FILTER_VALIDATE_EMAIL) ?: null;
+        $operateur     = htmlspecialchars(trim($_POST['operateur'] ?? ''));
+        $code_pays_tel = htmlspecialchars(trim($_POST['code_pays_tel'] ?? ''));
+        $otp           = htmlspecialchars(trim($_POST['otp'] ?? ''));
+        $notify_url    = (isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . '/index.php?page=webhook';
 
         if ($montant <= 0) {
             $_SESSION['erreur'] = 'Le montant doit être supérieur à 0.';
@@ -60,7 +59,11 @@ class DonController {
             exit;
         }
 
-        // Créer le don en BDD avec statut "en_attente"
+        // Pour EUR/USD : forcer virement_bancaire
+        if (in_array($devise, ['EUR', 'USD'])) {
+            $methode = 'virement_bancaire';
+        }
+
         $donId = $this->donModel->creer([
             'type'             => $type,
             'nom'              => $type === 'identifie' ? $nom : null,
@@ -70,6 +73,7 @@ class DonController {
             'telephone'        => $telephone,
             'email'            => $email,
             'montant'          => $montant,
+            'devise'           => $devise,
             'methode_paiement' => $methode,
             'operateur'        => $operateur,
             'code_pays_tel'    => $code_pays_tel,
@@ -77,12 +81,12 @@ class DonController {
         ]);
 
         // ============================================================
-        // PAIEMENT VIA API ASHTECH PAY (Mobile Money)
+        // PAIEMENT VIA API ASHTECH PAY (Mobile Money XAF uniquement)
         // ============================================================
-        if ($methode === 'api_mobile_money') {
+        if ($methode === 'api_mobile_money' && $devise === 'XAF') {
             $resultat = $this->appelApiPaiement([
                 'amount'       => $montant,
-                'currency'     => $this->parametreModel->get('devise', 'XAF'),
+                'currency'     => 'XAF',
                 'phone'        => $telephone,
                 'operator'     => $operateur,
                 'country_code' => $code_pays_tel,
@@ -91,22 +95,19 @@ class DonController {
                 'otp'          => $otp ?: null,
             ]);
 
-            // Gestion des différents flux de réponse
             if ($resultat['http_code'] === 202) {
                 $body = $resultat['body'];
                 $reference = $body['transaction_id'] ?? null;
                 $this->donModel->mettreAJourStatut($donId, 'en_attente', $reference);
 
-                // Flux Wave : rediriger vers le lien Wave
                 if (isset($body['flow']) && $body['flow'] === 'wave' && isset($body['wave_url'])) {
-                    $_SESSION['don_id']    = $donId;
-                    $_SESSION['wave_url']  = $body['wave_url'];
-                    $_SESSION['montant']   = $montant;
+                    $_SESSION['don_id']   = $donId;
+                    $_SESSION['wave_url'] = $body['wave_url'];
+                    $_SESSION['montant']  = $montant;
                     header('Location: index.php?page=wave');
                     exit;
                 }
 
-                // Flux USSD Push : attendre webhook
                 $_SESSION['don_id']  = $donId;
                 $_SESSION['montant'] = $montant;
                 $_SESSION['ref']     = $reference;
@@ -114,16 +115,14 @@ class DonController {
                 exit;
 
             } elseif ($resultat['http_code'] === 400 && ($resultat['body']['error'] ?? '') === 'otp_required') {
-                // OTP requis : afficher le formulaire OTP
-                $_SESSION['otp_required']  = true;
-                $_SESSION['ussd_code']     = $resultat['body']['ussd_code'] ?? null;
-                $_SESSION['don_id_pending']= $donId;
-                $_SESSION['form_data']     = $_POST; // Pour repopuler le formulaire
+                $_SESSION['otp_required']   = true;
+                $_SESSION['ussd_code']      = $resultat['body']['ussd_code'] ?? null;
+                $_SESSION['don_id_pending'] = $donId;
+                $_SESSION['form_data']      = $_POST;
                 header('Location: index.php?page=don&etape=otp&don_id=' . $donId);
                 exit;
 
             } else {
-                // Erreur API
                 $this->donModel->mettreAJourStatut($donId, 'echec');
                 $_SESSION['erreur'] = $resultat['body']['message'] ?? 'Erreur lors du paiement. Veuillez réessayer.';
                 header('Location: index.php?page=don');
@@ -132,11 +131,13 @@ class DonController {
         }
 
         // ============================================================
-        // VIREMENT BANCAIRE : confirmation directe
+        // VIREMENT BANCAIRE (EUR / USD / XAF manuel)
+        // Attente confirmation admin
         // ============================================================
         $this->donModel->mettreAJourStatut($donId, 'en_attente', 'VIREMENT-' . date('YmdHis'));
         $_SESSION['don_id']  = $donId;
         $_SESSION['montant'] = $montant;
+        $_SESSION['devise']  = $devise;
         header('Location: index.php?page=merci&don_id=' . $donId);
         exit;
     }
@@ -145,16 +146,14 @@ class DonController {
      * Page de remerciement
      */
     public function merci(): void {
-        $donId = (int)($_GET['don_id'] ?? $_SESSION['don_id'] ?? 0);
-        $don   = $donId ? $this->donModel->trouverParId($donId) : null;
+        $donId  = (int)($_GET['don_id'] ?? $_SESSION['don_id'] ?? 0);
+        $don    = $donId ? $this->donModel->trouverParId($donId) : null;
         $verset = $this->versetModel->aleatoire();
         require __DIR__ . '/../views/merci.php';
     }
 
     /**
      * Endpoint AJAX : retourne le statut actuel d'un don (JSON)
-     * Si le don est encore "en_attente", on interroge directement l'API Ashtech Pay
-     * pour récupérer le statut réel et mettre à jour la BDD.
      */
     public function checkStatut(): void {
         header('Content-Type: application/json');
@@ -169,7 +168,6 @@ class DonController {
             exit;
         }
 
-        // Si déjà finalisé, on retourne directement le statut local
         if (in_array($don['statut'], ['succes', 'echec'], true)) {
             echo json_encode([
                 'statut'    => $don['statut'],
@@ -178,7 +176,7 @@ class DonController {
             exit;
         }
 
-        // En attente : on interroge l'API Ashtech Pay pour avoir le vrai statut
+        // Mobile Money : vérifier API Ashtech Pay
         if ($don['methode_paiement'] === 'api_mobile_money' && !empty($don['reference_transaction'])) {
             $statutApi = $this->verifierStatutApi(
                 $don['reference_transaction'],
@@ -194,6 +192,7 @@ class DonController {
             }
         }
 
+        // Virement bancaire EUR/USD : statut direct depuis BDD (admin confirme)
         echo json_encode([
             'statut'    => $don['statut'],
             'reference' => $don['reference_transaction'] ?? '',
@@ -202,18 +201,17 @@ class DonController {
     }
 
     /**
-     * Endpoint appelé par le JS quand le compteur arrive à 0.
-     * Marque le don en échec si toujours en attente.
+     * Marque un don en échec si toujours en attente (timeout JS)
+     * Ne s'applique qu'au Mobile Money, pas aux virements EUR/USD (admin confirme)
      */
     public function marquerEchec(): void {
         header('Content-Type: application/json');
         $donId = (int)($_GET['don_id'] ?? 0);
         if ($donId > 0) {
             $don = $this->donModel->trouverParId($donId);
-            if ($don && $don['statut'] === 'en_attente') {
-                // Avant de marquer échec, on essaie une dernière vérification API
+            if ($don && $don['statut'] === 'en_attente' && $don['methode_paiement'] === 'api_mobile_money') {
                 $statutFinal = 'echec';
-                if ($don['methode_paiement'] === 'api_mobile_money' && !empty($don['reference_transaction'])) {
+                if (!empty($don['reference_transaction'])) {
                     $statutApi = $this->verifierStatutApi(
                         $don['reference_transaction'],
                         'DON-' . $donId
@@ -243,11 +241,8 @@ class DonController {
 
     /**
      * Webhook Ashtech Pay (POST)
-     * Reçoit les notifications de paiement
-     * Supporte plusieurs formats possibles de payload
      */
     public function webhook(): void {
-        // Toujours répondre 200 immédiatement
         http_response_code(200);
         header('Content-Type: application/json');
         echo json_encode(['received' => true]);
@@ -255,7 +250,6 @@ class DonController {
         $payload = file_get_contents('php://input');
         $data    = json_decode($payload, true);
 
-        // Log du webhook pour debug
         @file_put_contents(
             __DIR__ . '/../webhook.log',
             '[' . date('Y-m-d H:i:s') . '] ' . $payload . PHP_EOL,
@@ -264,21 +258,18 @@ class DonController {
 
         if (!$data) return;
 
-        // Référence : peut être à plusieurs endroits selon le format
         $reference = $data['reference']
             ?? $data['merchant_reference']
             ?? $data['data']['reference']
             ?? $data['transaction']['reference']
             ?? '';
 
-        // Transaction ID : idem
         $transactionId = $data['transaction_id']
             ?? $data['id']
             ?? $data['data']['transaction_id']
             ?? $data['transaction']['id']
             ?? null;
 
-        // Statut/event : peut être 'event', 'status', 'state'…
         $statutRaw = strtolower(
             $data['event']
             ?? $data['status']
@@ -288,7 +279,6 @@ class DonController {
             ?? ''
         );
 
-        // Extraire l'ID du don depuis la référence "DON-123"
         $donId = (int)str_replace('DON-', '', $reference);
         if ($donId <= 0) return;
 
@@ -312,14 +302,11 @@ class DonController {
 
     /**
      * Interroge l'API Ashtech Pay pour récupérer le statut d'une transaction.
-     * Endpoint officiel : GET /v1/transaction/:id
-     * Retourne 'succes', 'echec' ou 'en_attente'.
      */
     private function verifierStatutApi(string $transactionId, string $reference): string {
         $apiKey  = 'ak_83adbb920ef3efd424561f70d6b76e7bf0ed91cce302973a';
         $baseUrl = 'https://ashtechpay.top';
 
-        // Endpoint officiel d'après la documentation Ashtech Pay
         $url = $baseUrl . '/v1/transaction/' . urlencode($transactionId);
 
         $ch = curl_init($url);
@@ -337,7 +324,6 @@ class DonController {
         $error    = curl_error($ch);
         curl_close($ch);
 
-        // Log pour debug
         @file_put_contents(
             __DIR__ . '/../webhook.log',
             '[' . date('Y-m-d H:i:s') . '] CHECK_STATUS tx=' . $transactionId
@@ -346,14 +332,10 @@ class DonController {
             FILE_APPEND
         );
 
-        if ($httpCode !== 200 || !$response) {
-            return 'en_attente';
-        }
+        if ($httpCode !== 200 || !$response) return 'en_attente';
 
         $data = json_decode($response, true);
-        if (!is_array($data)) {
-            return 'en_attente';
-        }
+        if (!is_array($data)) return 'en_attente';
 
         $status = strtolower(
             $data['status']
@@ -364,32 +346,20 @@ class DonController {
             ?? ''
         );
 
-        if (in_array($status, [
-            'success', 'successful', 'completed', 'paid', 'reussi', 'réussi'
-        ], true)) {
+        if (in_array($status, ['success', 'successful', 'completed', 'paid', 'reussi', 'réussi'], true)) {
             return 'succes';
         }
-        if (in_array($status, [
-            'failed', 'failure', 'cancelled', 'canceled', 'rejected', 'echec', 'échec', 'expired'
-        ], true)) {
+        if (in_array($status, ['failed', 'failure', 'cancelled', 'canceled', 'rejected', 'echec', 'échec', 'expired'], true)) {
             return 'echec';
         }
 
         return 'en_attente';
     }
 
-    // ============================================================
-    // METHODES PRIVEES
-    // ============================================================
-
     /**
      * Récupère les pays et opérateurs depuis l'API Ashtech Pay
      */
     private function getPaysOperateurs(): array {
-        // =========================================================
-        // INSERER ICI LES PARAMETRES DE MON API DE PAIEMENT
-        // Clé API Ashtech Pay
-        // =========================================================
         $apiKey  = 'ak_83adbb920ef3efd424561f70d6b76e7bf0ed91cce302973a';
         $baseUrl = 'https://ashtechpay.top';
 
@@ -410,42 +380,28 @@ class DonController {
         return $this->paysFallback();
     }
 
-    /**
-     * Données de secours si l'API est inaccessible
-     */
     private function paysFallback(): array {
         return [
-            ['code' => 'CM', 'name' => 'Cameroun',     'currency' => 'XAF', 'operators' => ['MTN Mobile Money', 'Orange Money']],
-            ['code' => 'SN', 'name' => 'Sénégal',      'currency' => 'XOF', 'operators' => ['Free Money', 'Orange Money', 'Wave']],
-            ['code' => 'CI', 'name' => "Côte d'Ivoire",'currency' => 'XOF', 'operators' => ['Moov Money', 'MTN Mobile Money', 'Orange Money', 'Wave']],
-            ['code' => 'BJ', 'name' => 'Bénin',        'currency' => 'XOF', 'operators' => ['Moov Money', 'MTN Mobile Money']],
-            ['code' => 'BF', 'name' => 'Burkina Faso', 'currency' => 'XOF', 'operators' => ['Moov Money', 'Orange Money']],
-            ['code' => 'ML', 'name' => 'Mali',         'currency' => 'XOF', 'operators' => ['Moov Money', 'Orange Money']],
-            ['code' => 'GN', 'name' => 'Guinée',       'currency' => 'GNF', 'operators' => ['MTN Mobile Money', 'Orange Money']],
-            ['code' => 'CD', 'name' => 'RD Congo',     'currency' => 'CDF', 'operators' => ['Airtel Money', 'Orange Money', 'Vodacom M-Pesa']],
-            ['code' => 'CG', 'name' => 'Congo',        'currency' => 'XAF', 'operators' => ['Airtel Money', 'MTN Mobile Money']],
-            ['code' => 'TG', 'name' => 'Togo',         'currency' => 'XOF', 'operators' => ['Flooz (Moov)', 'T-Money']],
-            ['code' => 'NE', 'name' => 'Niger',        'currency' => 'XOF', 'operators' => ['Airtel Money']],
-            ['code' => 'TD', 'name' => 'Tchad',        'currency' => 'XAF', 'operators' => ['Airtel Money', 'Moov Money']],
-            ['code' => 'GA', 'name' => 'Gabon',        'currency' => 'XAF', 'operators' => ['Airtel Money', 'Moov Money']],
+            ['code' => 'CM', 'name' => 'Cameroun',      'currency' => 'XAF', 'operators' => ['MTN Mobile Money', 'Orange Money']],
+            ['code' => 'SN', 'name' => 'Sénégal',       'currency' => 'XOF', 'operators' => ['Free Money', 'Orange Money', 'Wave']],
+            ['code' => 'CI', 'name' => "Côte d'Ivoire", 'currency' => 'XOF', 'operators' => ['Moov Money', 'MTN Mobile Money', 'Orange Money', 'Wave']],
+            ['code' => 'BJ', 'name' => 'Bénin',         'currency' => 'XOF', 'operators' => ['Moov Money', 'MTN Mobile Money']],
+            ['code' => 'BF', 'name' => 'Burkina Faso',  'currency' => 'XOF', 'operators' => ['Moov Money', 'Orange Money']],
+            ['code' => 'ML', 'name' => 'Mali',          'currency' => 'XOF', 'operators' => ['Moov Money', 'Orange Money']],
+            ['code' => 'GN', 'name' => 'Guinée',        'currency' => 'GNF', 'operators' => ['MTN Mobile Money', 'Orange Money']],
+            ['code' => 'CD', 'name' => 'RD Congo',      'currency' => 'CDF', 'operators' => ['Airtel Money', 'Orange Money', 'Vodacom M-Pesa']],
+            ['code' => 'CG', 'name' => 'Congo',         'currency' => 'XAF', 'operators' => ['Airtel Money', 'MTN Mobile Money']],
+            ['code' => 'TG', 'name' => 'Togo',          'currency' => 'XOF', 'operators' => ['Flooz (Moov)', 'T-Money']],
+            ['code' => 'NE', 'name' => 'Niger',         'currency' => 'XOF', 'operators' => ['Airtel Money']],
+            ['code' => 'TD', 'name' => 'Tchad',         'currency' => 'XAF', 'operators' => ['Airtel Money', 'Moov Money']],
+            ['code' => 'GA', 'name' => 'Gabon',         'currency' => 'XAF', 'operators' => ['Airtel Money', 'Moov Money']],
         ];
     }
 
-    /**
-     * Appel à l'API Ashtech Pay pour initier un paiement
-     * =========================================================
-     * INSERER ICI LES PARAMETRES DE MON API DE PAIEMENT
-     * Endpoint : https://ashtechpay.top/v1/collect
-     * Méthode  : POST
-     * Auth     : Bearer token
-     * =========================================================
-     */
     private function appelApiPaiement(array $params): array {
-        // === CONFIGURATION API ===
-        $apiKey   = 'ak_83adbb920ef3efd424561f70d6b76e7bf0ed91cce302973a'; // Votre clé API
-        $endpoint = 'https://ashtechpay.top/v1/collect';                    // Endpoint de collecte
+        $apiKey   = 'ak_83adbb920ef3efd424561f70d6b76e7bf0ed91cce302973a';
+        $endpoint = 'https://ashtechpay.top/v1/collect';
 
-        // Construire le corps de la requête
         $body = [
             'amount'       => $params['amount'],
             'currency'     => $params['currency'],
@@ -455,7 +411,6 @@ class DonController {
             'reference'    => $params['reference'],
             'notify_url'   => $params['notify_url'],
         ];
-        // Ajouter l'OTP si fourni
         if (!empty($params['otp'])) {
             $body['otp'] = $params['otp'];
         }

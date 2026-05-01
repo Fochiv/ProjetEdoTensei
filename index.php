@@ -4,26 +4,26 @@
  * Aide LGBT Sénégal
  */
 
-// Initialisation de la session sécurisée
 session_set_cookie_params([
     'lifetime' => 7200,
     'path'     => '/',
-    'secure'   => false, // true en production HTTPS
+    'secure'   => false,
     'httponly' => true,
     'samesite' => 'Lax',
 ]);
 session_start();
 
-// Initialisation de la base de données SQLite si nécessaire
-$dbFile = __DIR__ . '/database.sqlite';
-if (!file_exists($dbFile)) {
-    require_once __DIR__ . '/config/init_sqlite.php';
+// Initialisation SQLite uniquement si DB_TYPE = sqlite
+require_once __DIR__ . '/config/database.php';
+if (DB_TYPE === 'sqlite') {
+    $dbFile = __DIR__ . '/database.sqlite';
+    if (!file_exists($dbFile)) {
+        require_once __DIR__ . '/config/init_sqlite.php';
+    }
 }
 
-// Routage
 $page = $_GET['page'] ?? 'accueil';
 
-// Sécurité : valider que la page est une chaîne alphanumérique+underscore
 if (!preg_match('/^[a-zA-Z0-9_]+$/', $page)) {
     $page = 'accueil';
 }
@@ -93,6 +93,16 @@ switch ($page) {
     case 'admin_dons':
         require_once __DIR__ . '/controllers/AdminController.php';
         (new AdminController())->dons();
+        break;
+
+    case 'admin_confirmer_don':
+        require_once __DIR__ . '/controllers/AdminController.php';
+        (new AdminController())->confirmerDon();
+        break;
+
+    case 'admin_rejeter_don':
+        require_once __DIR__ . '/controllers/AdminController.php';
+        (new AdminController())->rejeterDon();
         break;
 
     case 'admin_versets':

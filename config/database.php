@@ -1,39 +1,33 @@
 <?php
 /**
  * Configuration de la base de données
- * Sourires de Pâques
+ * Aide LGBT Sénégal
  *
- * Pour hébergement en ligne (AeronFree / MySQL) : DB_TYPE = 'mysql'
- * Pour Replit (développement)                   : DB_TYPE = 'sqlite'
+ * Sur Replit (développement) : DB_TYPE = 'sqlite'
+ * Sur AeronFree (production) : DB_TYPE = 'mysql'  ← changer avant l'upload
  */
 
 // ============================================================
-// CHOISIR LE MODE : 'mysql' en ligne | 'sqlite' sur Replit
+// ⚠️  CHANGER 'sqlite' en 'mysql' AVANT D'UPLOADER SUR AERONFREE
 // ============================================================
-// ⚠️  AVANT D'UPLOADER : changer 'sqlite' en 'mysql' ci-dessous
-define('DB_TYPE', 'sql');
+define('DB_TYPE', 'sqlite');
 
 // ============================================================
-// CONFIGURATION MYSQL — AeronFree / iceiy.com
+// CONFIGURATION MYSQL — AeronFree
+// Vérifiez le MySQL Host dans votre panneau AeronFree
 // ============================================================
-define('DB_HOST', 'sql306.iceiy.com');
-define('DB_NAME', 'icei_41478337_sourires_de_paques');
-define('DB_USER', 'icei_41478337');
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'mseet_41804748_aidelgbt');
+define('DB_USER', 'mseet_41804748');
 define('DB_PASS', '1214161820Ben');
 
 // ============================================================
-// CONFIGURATION SQLITE — développement Replit uniquement
+// CONFIGURATION SQLITE — Replit uniquement
 // ============================================================
 define('DB_SQLITE_PATH', __DIR__ . '/../database.sqlite');
 
-// ============================================================
-// OBJECTIF FINANCIER PAR DÉFAUT
-// ============================================================
 define('OBJECTIF_DEFAULT', 500000);
 
-// ============================================================
-// CLASSE DATABASE (Singleton PDO)
-// ============================================================
 class Database {
     private static $instance = null;
     private $pdo;
@@ -56,7 +50,6 @@ class Database {
                 $this->pdo->exec("PRAGMA journal_mode = WAL");
             }
         } catch (PDOException $e) {
-            // En production, ne pas afficher les détails de l'erreur
             die('<h3 style="font-family:sans-serif;color:#c00;padding:2rem;">
                 Erreur de connexion à la base de données.<br>
                 <small>Vérifiez les paramètres dans config/database.php</small>

@@ -345,7 +345,10 @@ function setMontant(montant) {
 function updateResumeMontant(val) {
     const resumeMontant = document.getElementById('resumeMontant');
     if (resumeMontant && val > 0) {
-        resumeMontant.textContent = parseInt(val).toLocaleString('fr-FR') + ' XAF';
+        const devise = (typeof deviseActuelle !== 'undefined') ? deviseActuelle : 'XAF';
+        const symbole = document.getElementById('symboleDevise');
+        const deviseLabel = symbole ? symbole.textContent : devise;
+        resumeMontant.textContent = parseFloat(val).toLocaleString('fr-FR') + ' ' + deviseLabel;
     }
 }
 

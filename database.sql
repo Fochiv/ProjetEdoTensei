@@ -1,13 +1,7 @@
 -- ============================================================
--- Script SQL complet - Sourires de Pâques
--- Compatible MySQL / WampServer
+-- Script SQL complet - Aide LGBT Sénégal
+-- Compatible MySQL
 -- ============================================================
-
-CREATE DATABASE IF NOT EXISTS sourires_de_paques
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
-USE sourires_de_paques;
 
 -- ============================================================
 -- Table : admins
@@ -32,6 +26,7 @@ CREATE TABLE IF NOT EXISTS dons (
     telephone VARCHAR(30),
     email VARCHAR(150),
     montant DECIMAL(12, 2) NOT NULL,
+    devise VARCHAR(10) DEFAULT 'XAF',
     methode_paiement ENUM('api_mobile_money', 'virement_bancaire') DEFAULT 'api_mobile_money',
     operateur VARCHAR(100),
     code_pays_tel VARCHAR(10),
@@ -87,7 +82,7 @@ CREATE TABLE IF NOT EXISTS parametres_site (
 INSERT IGNORE INTO admins (username, password) VALUES
 ('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
 
--- Versets bibliques
+-- Témoignages
 INSERT IGNORE INTO versets (reference_fr, texte_fr, reference_en, texte_en, actif) VALUES
 ('Actes 20:35', 'Il y a plus de bonheur à donner qu''à recevoir.', 'Acts 20:35', 'It is more blessed to give than to receive.', 1),
 ('2 Corinthiens 9:7', 'Que chacun donne comme il l''a résolu en son cœur, sans tristesse ni contrainte, car Dieu aime celui qui donne avec joie.', '2 Corinthians 9:7', 'Each one must give as he has decided in his heart, not reluctantly or under compulsion, for God loves a cheerful giver.', 1),
@@ -100,9 +95,9 @@ INSERT IGNORE INTO versets (reference_fr, texte_fr, reference_en, texte_en, acti
 -- Paramètres du site
 INSERT IGNORE INTO parametres_site (cle, valeur) VALUES
 ('objectif_financier', '500000'),
-('message_accueil_fr', 'Ensemble, offrons un sourire à chaque enfant en ce temps de Pâques. Votre don, si petit soit-il, peut changer une vie.'),
-('message_accueil_en', 'Together, let us bring a smile to every child this Easter. Your donation, however small, can change a life.'),
-('presentation_orphelinat_fr', 'Notre orphelinat accueille plus de 80 enfants âgés de 2 à 16 ans, privés de famille et de ressources. Chaque année à Pâques, nous organisons une célébration pour leur rappeler qu''ils sont aimés et précieux.'),
-('presentation_orphelinat_en', 'Our orphanage welcomes more than 80 children aged 2 to 16, deprived of family and resources. Every Easter, we organize a celebration to remind them that they are loved and precious.'),
-('nom_orphelinat', 'Orphelinat Saint-Joseph'),
+('message_accueil_fr', 'Ensemble, soutenons les personnes LGBT au Sénégal qui font face aux persécutions. Votre don, si petit soit-il, peut changer une vie.'),
+('message_accueil_en', 'Together, let us support LGBT people in Senegal facing persecution. Your donation, however small, can change a life.'),
+('presentation_orphelinat_fr', 'Notre organisation fournit une aide financière, juridique et psychologique aux personnes LGBT au Sénégal confrontées aux violences et aux discriminations liées aux lois répressives.'),
+('presentation_orphelinat_en', 'Our organization provides financial, legal and psychological support to LGBT people in Senegal facing violence and discrimination due to repressive laws.'),
+('nom_orphelinat', 'Aide LGBT Sénégal'),
 ('devise', 'XAF');

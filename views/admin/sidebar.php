@@ -63,7 +63,7 @@ $lastLogin = $_SESSION['admin_last_login'] ?? date('d/m/Y H:i');
             <i class="bi bi-question-circle me-1 text-warning"></i>Besoin d'aide ?
         </div>
         <div class="text-muted" style="font-size:0.72rem;">
-            Telegram : <a href="https://t.me/donorphelinat" target="_blank" class="text-warning text-decoration-none">@donorphelinat</a>
+            Telegram : <a href="https://t.me/AideLGBT" target="_blank" class="text-warning text-decoration-none">@AideLGBT</a>
         </div>
     </div>
 

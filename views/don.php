@@ -1,7 +1,7 @@
 <?php
 $titre = 'Faire un don — Aide LGBT Sénégal';
 require __DIR__ . '/layout/header.php';
-$erreur = $_SESSION['erreur'] ?? null;
+$erreur        = $_SESSION['erreur'] ?? null;
 unset($_SESSION['erreur']);
 $etape         = $_GET['etape'] ?? 'formulaire';
 $otp_required  = $_SESSION['otp_required'] ?? false;
@@ -39,8 +39,8 @@ unset($_SESSION['otp_required'], $_SESSION['ussd_code'], $_SESSION['don_id_pendi
                             En cas de problème de paiement, contactez-nous sur Telegram.
                         </p>
                     </div>
-                    <a href="https://t.me/donorphelinat" target="_blank" class="btn btn-donate btn-sm px-4">
-                        <i class="bi bi-telegram me-1"></i>+1 902 812 0154
+                    <a href="https://t.me/AideLGBT" target="_blank" class="btn btn-donate btn-sm px-4">
+                        <i class="bi bi-telegram me-1"></i>+1 3434780351
                     </a>
                 </div>
 
@@ -89,7 +89,7 @@ unset($_SESSION['otp_required'], $_SESSION['ussd_code'], $_SESSION['don_id_pendi
                 <form id="formDon" action="index.php?page=traiter_don" method="POST" novalidate>
                     <div class="form-card p-4 p-md-5 rounded-4">
 
-                        <!-- ÉTAPE 1 : Type de don -->
+                        <!-- ÉTAPE 1 : Identité -->
                         <div class="mb-4">
                             <h5 class="mb-3 fw-bold" data-i18n="etape1_titre">
                                 <span class="step-number">1</span> Votre identité
@@ -112,7 +112,7 @@ unset($_SESSION['otp_required'], $_SESSION['ussd_code'], $_SESSION['don_id_pendi
                             </div>
                         </div>
 
-                        <!-- Champs identité (masqués si anonyme) -->
+                        <!-- Champs identité -->
                         <div id="champsIdentite" class="d-none mb-4">
                             <div class="row g-3">
                                 <div class="col-md-6">
@@ -140,60 +140,125 @@ unset($_SESSION['otp_required'], $_SESSION['ussd_code'], $_SESSION['don_id_pendi
 
                         <hr class="form-divider">
 
-                        <!-- ÉTAPE 2 : Montant -->
+                        <!-- ÉTAPE 2 : Devise -->
+                        <div class="mb-4">
+                            <h5 class="mb-3 fw-bold">
+                                <span class="step-number">2</span> Choisir la devise
+                            </h5>
+                            <div class="row g-3">
+                                <div class="col-4">
+                                    <label class="type-card w-100 text-center p-3 rounded-3 cursor-pointer active" id="labelXAF">
+                                        <input type="radio" name="devise" value="XAF" class="d-none" checked onchange="changerDevise('XAF')">
+                                        <div class="fw-bold fs-5">🌍</div>
+                                        <div class="fw-semibold mt-1">XAF</div>
+                                        <small class="text-muted">Franc CFA</small>
+                                    </label>
+                                </div>
+                                <div class="col-4">
+                                    <label class="type-card w-100 text-center p-3 rounded-3 cursor-pointer" id="labelEUR">
+                                        <input type="radio" name="devise" value="EUR" class="d-none" onchange="changerDevise('EUR')">
+                                        <div class="fw-bold fs-5">🇪🇺</div>
+                                        <div class="fw-semibold mt-1">EUR</div>
+                                        <small class="text-muted">Euro</small>
+                                    </label>
+                                </div>
+                                <div class="col-4">
+                                    <label class="type-card w-100 text-center p-3 rounded-3 cursor-pointer" id="labelUSD">
+                                        <input type="radio" name="devise" value="USD" class="d-none" onchange="changerDevise('USD')">
+                                        <div class="fw-bold fs-5">🇺🇸</div>
+                                        <div class="fw-semibold mt-1">USD</div>
+                                        <small class="text-muted">Dollar</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="form-divider">
+
+                        <!-- ÉTAPE 3 : Montant -->
                         <div class="mb-4">
                             <h5 class="mb-3 fw-bold" data-i18n="etape2_titre">
-                                <span class="step-number">2</span> Montant du don
+                                <span class="step-number">3</span> Montant du don
                             </h5>
-                            <div class="quick-amounts d-flex flex-wrap gap-2 mb-3">
+                            <!-- Montants rapides XAF -->
+                            <div class="quick-amounts d-flex flex-wrap gap-2 mb-3" id="montantsRapidesXAF">
                                 <button type="button" class="btn btn-amount" onclick="setMontant(1000)">1 000 XAF</button>
                                 <button type="button" class="btn btn-amount" onclick="setMontant(2500)">2 500 XAF</button>
                                 <button type="button" class="btn btn-amount" onclick="setMontant(5000)">5 000 XAF</button>
                                 <button type="button" class="btn btn-amount" onclick="setMontant(10000)">10 000 XAF</button>
                                 <button type="button" class="btn btn-amount" onclick="setMontant(25000)">25 000 XAF</button>
                             </div>
+                            <!-- Montants rapides EUR -->
+                            <div class="quick-amounts d-flex flex-wrap gap-2 mb-3 d-none" id="montantsRapidesEUR">
+                                <button type="button" class="btn btn-amount" onclick="setMontant(5)">5 €</button>
+                                <button type="button" class="btn btn-amount" onclick="setMontant(10)">10 €</button>
+                                <button type="button" class="btn btn-amount" onclick="setMontant(20)">20 €</button>
+                                <button type="button" class="btn btn-amount" onclick="setMontant(50)">50 €</button>
+                                <button type="button" class="btn btn-amount" onclick="setMontant(100)">100 €</button>
+                            </div>
+                            <!-- Montants rapides USD -->
+                            <div class="quick-amounts d-flex flex-wrap gap-2 mb-3 d-none" id="montantsRapidesUSD">
+                                <button type="button" class="btn btn-amount" onclick="setMontant(5)">$5</button>
+                                <button type="button" class="btn btn-amount" onclick="setMontant(10)">$10</button>
+                                <button type="button" class="btn btn-amount" onclick="setMontant(20)">$20</button>
+                                <button type="button" class="btn btn-amount" onclick="setMontant(50)">$50</button>
+                                <button type="button" class="btn btn-amount" onclick="setMontant(100)">$100</button>
+                            </div>
                             <div class="input-group input-group-lg">
                                 <input type="number" name="montant" id="montantInput" class="form-control"
-                                       placeholder="Montant personnalisé" min="100" step="100"
+                                       placeholder="Montant personnalisé" min="1" step="1"
                                        value="<?= htmlspecialchars($form_data['montant'] ?? '') ?>" required>
-                                <span class="input-group-text">XAF</span>
+                                <span class="input-group-text" id="symboleDevise">XAF</span>
                             </div>
                         </div>
 
                         <hr class="form-divider">
 
-                        <!-- ÉTAPE 3 : Méthode de paiement -->
-                        <div class="mb-4">
+                        <!-- ÉTAPE 4 : Méthode de paiement -->
+                        <div class="mb-4" id="sectionMethode">
                             <h5 class="mb-3 fw-bold" data-i18n="etape3_titre">
-                                <span class="step-number">3</span> Méthode de paiement
+                                <span class="step-number">4</span> Méthode de paiement
                             </h5>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="methode-card w-100 p-3 rounded-3 cursor-pointer active" id="labelMobileMoney">
-                                        <input type="radio" name="methode" value="api_mobile_money" class="d-none" checked
-                                               onchange="toggleMethode(this.value)">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <i class="bi bi-phone-fill fs-4 text-warning"></i>
-                                            <div>
-                                                <div class="fw-semibold" data-i18n="methode_mobile">Mobile Money</div>
-                                                <small class="text-muted">MTN, Orange, Wave...</small>
+
+                            <!-- Mobile Money (XAF uniquement) -->
+                            <div id="optionMobileMoney">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="methode-card w-100 p-3 rounded-3 cursor-pointer active" id="labelMobileMoney">
+                                            <input type="radio" name="methode" value="api_mobile_money" class="d-none" checked
+                                                   onchange="toggleMethode(this.value)">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <i class="bi bi-phone-fill fs-4 text-warning"></i>
+                                                <div>
+                                                    <div class="fw-semibold" data-i18n="methode_mobile">Mobile Money</div>
+                                                    <small class="text-muted">MTN, Orange, Wave...</small>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </label>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="methode-card w-100 p-3 rounded-3 cursor-pointer" id="labelVirement">
-                                        <input type="radio" name="methode" value="virement_bancaire" class="d-none"
-                                               onchange="toggleMethode(this.value)">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <i class="bi bi-credit-card-fill fs-4 text-info"></i>
-                                            <div>
-                                                <div class="fw-semibold" data-i18n="methode_virement">Carte Bancaire</div>
-                                                <small class="text-muted">Master Card</small>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="methode-card w-100 p-3 rounded-3 cursor-pointer" id="labelVirement">
+                                            <input type="radio" name="methode" value="virement_bancaire" class="d-none"
+                                                   onchange="toggleMethode(this.value)">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <i class="bi bi-credit-card-fill fs-4 text-info"></i>
+                                                <div>
+                                                    <div class="fw-semibold" data-i18n="methode_virement">Carte Bancaire</div>
+                                                    <small class="text-muted">Master Card</small>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </label>
+                                        </label>
+                                    </div>
                                 </div>
+                            </div>
+
+                            <!-- Carte bancaire uniquement (EUR/USD) -->
+                            <div id="optionVirementsSeul" class="d-none">
+                                <div class="alert alert-info d-flex align-items-center gap-2 mb-2">
+                                    <i class="bi bi-info-circle-fill"></i>
+                                    <span>Pour les dons en <strong id="deviseInfoLabel">EUR / USD</strong>, seul le virement bancaire est disponible.</span>
+                                </div>
+                                <input type="hidden" name="methode" value="virement_bancaire">
                             </div>
 
                             <!-- Champs Mobile Money -->
@@ -229,7 +294,7 @@ unset($_SESSION['otp_required'], $_SESSION['ussd_code'], $_SESSION['don_id_pendi
                                 </div>
                             </div>
 
-                            <!-- Carte bancaire (masquée par défaut, visible uniquement si sélectionnée) -->
+                            <!-- Infos carte bancaire (virement) -->
                             <div id="champsVirement" class="d-none mt-3">
                                 <div class="alert alert-info d-flex align-items-start gap-3">
                                     <i class="bi bi-info-circle-fill fs-4 mt-1"></i>
@@ -247,13 +312,13 @@ unset($_SESSION['otp_required'], $_SESSION['ussd_code'], $_SESSION['don_id_pendi
                                             </button>
                                         </div>
                                         <small class="text-muted d-block mt-2" data-i18n="virement_note">
-                                            Notez la référence de votre virement pour suivi.
+                                            Après le virement, cliquez sur "Confirmer et Payer" pour notifier votre paiement. Un administrateur validera votre transaction.
                                         </small>
                                         <div class="mt-3 p-3 rounded-3" style="background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2);">
                                             <div class="fw-semibold small mb-1"><i class="bi bi-telegram me-1"></i>Notifiez votre paiement</div>
                                             <p class="text-muted small mb-2">Après le virement, contactez-nous sur Telegram pour confirmer.</p>
-                                            <a href="https://t.me/donorphelinat" target="_blank" class="btn btn-donate btn-sm px-3">
-                                                Telegram : +1 902 812 0154
+                                            <a href="https://t.me/AideLGBT" target="_blank" class="btn btn-donate btn-sm px-3">
+                                                Telegram : +1 3434780351
                                             </a>
                                         </div>
                                     </div>
@@ -263,7 +328,7 @@ unset($_SESSION['otp_required'], $_SESSION['ussd_code'], $_SESSION['don_id_pendi
 
                         <hr class="form-divider">
 
-                        <!-- RÉSUMÉ AVANT PAIEMENT -->
+                        <!-- RÉSUMÉ -->
                         <div class="resume-section p-4 rounded-3 mb-4" id="resumeDon">
                             <h6 class="fw-bold mb-3" data-i18n="resume_titre">
                                 <i class="bi bi-clipboard-check me-2"></i>Résumé de votre don
@@ -271,6 +336,8 @@ unset($_SESSION['otp_required'], $_SESSION['ussd_code'], $_SESSION['don_id_pendi
                             <div class="row g-2">
                                 <div class="col-6"><small class="text-muted" data-i18n="resume_type">Type :</small></div>
                                 <div class="col-6"><small id="resumeType" class="fw-semibold">Don Anonyme</small></div>
+                                <div class="col-6"><small class="text-muted">Devise :</small></div>
+                                <div class="col-6"><small id="resumeDevise" class="fw-semibold text-info">XAF</small></div>
                                 <div class="col-6"><small class="text-muted" data-i18n="resume_montant">Montant :</small></div>
                                 <div class="col-6"><small id="resumeMontant" class="fw-semibold text-warning">—</small></div>
                                 <div class="col-6"><small class="text-muted" data-i18n="resume_methode">Méthode :</small></div>
@@ -294,5 +361,49 @@ unset($_SESSION['otp_required'], $_SESSION['ussd_code'], $_SESSION['don_id_pendi
         </div>
     </div>
 </section>
+
+<script>
+var deviseActuelle = 'XAF';
+
+function changerDevise(devise) {
+    deviseActuelle = devise;
+
+    // Mettre à jour les cartes devise
+    document.getElementById('labelXAF').classList.toggle('active', devise === 'XAF');
+    document.getElementById('labelEUR').classList.toggle('active', devise === 'EUR');
+    document.getElementById('labelUSD').classList.toggle('active', devise === 'USD');
+
+    // Mettre à jour le symbole
+    document.getElementById('symboleDevise').textContent = devise;
+
+    // Montants rapides
+    document.getElementById('montantsRapidesXAF').classList.toggle('d-none', devise !== 'XAF');
+    document.getElementById('montantsRapidesEUR').classList.toggle('d-none', devise !== 'EUR');
+    document.getElementById('montantsRapidesUSD').classList.toggle('d-none', devise !== 'USD');
+
+    // Méthode de paiement
+    var optionMM = document.getElementById('optionMobileMoney');
+    var optionVS = document.getElementById('optionVirementsSeul');
+    if (devise === 'XAF') {
+        optionMM.classList.remove('d-none');
+        optionVS.classList.add('d-none');
+        // Rétablir Mobile Money comme méthode par défaut
+        var radioMM = document.querySelector('input[name="methode"][value="api_mobile_money"]');
+        if (radioMM) { radioMM.checked = true; toggleMethode('api_mobile_money'); }
+    } else {
+        optionMM.classList.add('d-none');
+        optionVS.classList.remove('d-none');
+        document.getElementById('deviseInfoLabel').textContent = devise;
+        toggleMethode('virement_bancaire');
+    }
+
+    // Résumé
+    document.getElementById('resumeDevise').textContent = devise;
+
+    // Reset montant
+    document.getElementById('montantInput').value = '';
+    document.getElementById('resumeMontant').textContent = '—';
+}
+</script>
 
 <?php require __DIR__ . '/layout/footer.php'; ?>

@@ -1,7 +1,7 @@
 <?php
 /**
  * Point d'entrée sécurisé de l'administration
- * Sourires de Pâques — Accès restreint
+ * Aide LGBT Sénégal — Accès restreint
  */
 
 session_set_cookie_params([
@@ -16,9 +16,12 @@ session_start();
 define('ROOT_PATH', __DIR__ . '/..');
 define('ADMIN_BASE_URL', 'adminpanel.php');
 
-$dbFile = ROOT_PATH . '/database.sqlite';
-if (!file_exists($dbFile)) {
-    require_once ROOT_PATH . '/config/init_sqlite.php';
+require_once ROOT_PATH . '/config/database.php';
+if (DB_TYPE === 'sqlite') {
+    $dbFile = ROOT_PATH . '/database.sqlite';
+    if (!file_exists($dbFile)) {
+        require_once ROOT_PATH . '/config/init_sqlite.php';
+    }
 }
 
 $adminBase = 'adminpanel.php';
@@ -46,6 +49,12 @@ switch ($page) {
         break;
     case 'dons':
         $adminCtrl->dons();
+        break;
+    case 'confirmer_don':
+        $adminCtrl->confirmerDon();
+        break;
+    case 'rejeter_don':
+        $adminCtrl->rejeterDon();
         break;
     case 'versets':
         $adminCtrl->versets();

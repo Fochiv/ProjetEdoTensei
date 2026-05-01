@@ -134,21 +134,22 @@ require __DIR__ . '/layout/header.php';
                 <!-- Carousel photos solidarité -->
                 <div id="carouselOrphelinat" class="carousel slide rounded-4 overflow-hidden shadow-lg" data-bs-ride="carousel" data-bs-interval="3500">
                     <div class="carousel-indicators">
-                        <?php for ($i = 0; $i < 8; $i++): ?>
+                        <?php for ($i = 0; $i < 9; $i++): ?>
                         <button type="button" data-bs-target="#carouselOrphelinat" data-bs-slide-to="<?= $i ?>" <?= $i === 0 ? 'class="active" aria-current="true"' : '' ?> aria-label="Slide <?= $i+1 ?>"></button>
                         <?php endfor; ?>
                     </div>
                     <div class="carousel-inner" style="max-height:400px;">
                         <?php
                         $lgbtImages = [
-                            ['src' => 'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800&q=80', 'alt' => 'Solidarité et soutien LGBT'],
-                            ['src' => 'https://images.unsplash.com/photo-1573164713988-8665fc963095?w=800&q=80', 'alt' => 'Mains unies pour la solidarité'],
-                            ['src' => 'https://images.unsplash.com/photo-1593341646782-e0b495cff86d?w=800&q=80', 'alt' => 'Ensemble contre l\'homophobie'],
-                            ['src' => 'https://images.unsplash.com/photo-1582213782179-e316b12d3ad0?w=800&q=80', 'alt' => 'Communauté et soutien'],
-                            ['src' => 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=800&q=80', 'alt' => 'Marchons ensemble'],
-                            ['src' => 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=800&q=80', 'alt' => 'Aide et solidarité'],
-                            ['src' => 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=80', 'alt' => 'Soutien entre personnes'],
-                            ['src' => 'https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&q=80', 'alt' => 'Courage et solidarité'],
+                            ['src' => 'assets/img/lgbt1.jpg',  'alt' => 'Solidarité et soutien LGBT'],
+                            ['src' => 'assets/img/lgbt2.jpg',  'alt' => 'We Are All Human'],
+                            ['src' => 'assets/img/lgbt3.jpg',  'alt' => 'Mains unies pour la solidarité'],
+                            ['src' => 'assets/img/lgbt4.jpg',  'alt' => 'Fierté et courage'],
+                            ['src' => 'assets/img/lgbt6.jpg',  'alt' => 'Aide juridique LGBT'],
+                            ['src' => 'assets/img/lgbt7.jpg',  'alt' => 'Drapeau arc-en-ciel'],
+                            ['src' => 'assets/img/lgbt8.jpg',  'alt' => 'Cœur solidaire'],
+                            ['src' => 'assets/img/lgbt9.jpg',  'alt' => 'Mains colorées solidaires'],
+                            ['src' => 'assets/img/lgbt10.jpg', 'alt' => 'Communauté LGBT Afrique'],
                         ];
                         foreach ($lgbtImages as $idx => $img): ?>
                         <div class="carousel-item <?= $idx === 0 ? 'active' : '' ?>">

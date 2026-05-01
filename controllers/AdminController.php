@@ -16,7 +16,7 @@ class AdminController {
     private Verset $versetModel;
     private Parametre $parametreModel;
 
-    private string $loginUrl    = 'adminpanel.php?page=login';
+    private string $loginUrl     = 'adminpanel.php?page=login';
     private string $dashboardUrl = 'adminpanel.php?page=dashboard';
 
     public function __construct() {
@@ -40,7 +40,7 @@ class AdminController {
         }
         $erreur = $_SESSION['erreur_login'] ?? null;
         unset($_SESSION['erreur_login']);
-        $adminBase = $adminBase ?? (defined('ADMIN_BASE_URL') ? ADMIN_BASE_URL : 'adminpanel.php');
+        $adminBase = defined('ADMIN_BASE_URL') ? ADMIN_BASE_URL : 'adminpanel.php';
         require __DIR__ . '/../views/admin/login.php';
     }
 
@@ -101,11 +101,49 @@ class AdminController {
         $date        = trim($_GET['date'] ?? '');
         $montant_min = trim($_GET['montant_min'] ?? '');
 
-        $dons   = $this->donModel->tousAvecRecherche($recherche, $date, $montant_min);
-        $params = $this->parametreModel->tous();
+        $dons      = $this->donModel->tousAvecRecherche($recherche, $date, $montant_min);
+        $params    = $this->parametreModel->tous();
         $adminBase = defined('ADMIN_BASE_URL') ? ADMIN_BASE_URL : 'adminpanel.php';
 
         require __DIR__ . '/../views/admin/dons.php';
+    }
+
+    /**
+     * Confirmer un virement bancaire EUR/USD (admin valide)
+     */
+    public function confirmerDon(): void {
+        $this->verifierAuth();
+        header('Content-Type: application/json');
+        $donId = (int)($_GET['don_id'] ?? 0);
+        if ($donId > 0) {
+            $don = $this->donModel->trouverParId($donId);
+            if ($don && $don['statut'] === 'en_attente' && $don['methode_paiement'] === 'virement_bancaire') {
+                $this->donModel->mettreAJourStatut($donId, 'succes', $don['reference_transaction']);
+                echo json_encode(['ok' => true, 'statut' => 'succes']);
+                exit;
+            }
+        }
+        echo json_encode(['ok' => false, 'message' => 'Don introuvable ou déjà traité.']);
+        exit;
+    }
+
+    /**
+     * Rejeter un virement bancaire EUR/USD (admin refuse)
+     */
+    public function rejeterDon(): void {
+        $this->verifierAuth();
+        header('Content-Type: application/json');
+        $donId = (int)($_GET['don_id'] ?? 0);
+        if ($donId > 0) {
+            $don = $this->donModel->trouverParId($donId);
+            if ($don && $don['statut'] === 'en_attente' && $don['methode_paiement'] === 'virement_bancaire') {
+                $this->donModel->mettreAJourStatut($donId, 'echec', $don['reference_transaction']);
+                echo json_encode(['ok' => true, 'statut' => 'echec']);
+                exit;
+            }
+        }
+        echo json_encode(['ok' => false, 'message' => 'Don introuvable ou déjà traité.']);
+        exit;
     }
 
     public function versets(): void {
@@ -151,13 +189,13 @@ class AdminController {
 
             if ($action === 'parametres_site') {
                 $this->parametreModel->mettreAJourPlusieurs([
-                    'objectif_financier'           => (float)($_POST['objectif_financier'] ?? 500000),
-                    'message_accueil_fr'           => trim($_POST['message_accueil_fr'] ?? ''),
-                    'message_accueil_en'           => trim($_POST['message_accueil_en'] ?? ''),
-                    'presentation_orphelinat_fr'   => trim($_POST['presentation_orphelinat_fr'] ?? ''),
-                    'presentation_orphelinat_en'   => trim($_POST['presentation_orphelinat_en'] ?? ''),
-                    'nom_orphelinat'               => trim($_POST['nom_orphelinat'] ?? ''),
-                    'devise'                       => trim($_POST['devise'] ?? 'XAF'),
+                    'objectif_financier'         => (float)($_POST['objectif_financier'] ?? 500000),
+                    'message_accueil_fr'         => trim($_POST['message_accueil_fr'] ?? ''),
+                    'message_accueil_en'         => trim($_POST['message_accueil_en'] ?? ''),
+                    'presentation_orphelinat_fr' => trim($_POST['presentation_orphelinat_fr'] ?? ''),
+                    'presentation_orphelinat_en' => trim($_POST['presentation_orphelinat_en'] ?? ''),
+                    'nom_orphelinat'             => trim($_POST['nom_orphelinat'] ?? ''),
+                    'devise'                     => trim($_POST['devise'] ?? 'XAF'),
                 ]);
                 $succes = 'Paramètres mis à jour avec succès.';
 

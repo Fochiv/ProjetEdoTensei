@@ -18,9 +18,9 @@ class Don {
      */
     public function creer(array $data): int {
         $sql = "INSERT INTO dons (type, nom, prenom, pays, ville, telephone, email, montant,
-                    methode_paiement, operateur, code_pays_tel, reference_transaction, statut)
+                    devise, methode_paiement, operateur, code_pays_tel, reference_transaction, statut)
                 VALUES (:type, :nom, :prenom, :pays, :ville, :telephone, :email, :montant,
-                    :methode_paiement, :operateur, :code_pays_tel, :reference_transaction, :statut)";
+                    :devise, :methode_paiement, :operateur, :code_pays_tel, :reference_transaction, :statut)";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
             ':type'                  => $data['type'] ?? 'anonyme',
@@ -31,6 +31,7 @@ class Don {
             ':telephone'             => $data['telephone'] ?? null,
             ':email'                 => $data['email'] ?? null,
             ':montant'               => (float)($data['montant'] ?? 0),
+            ':devise'                => $data['devise'] ?? 'XAF',
             ':methode_paiement'      => $data['methode_paiement'] ?? 'api_mobile_money',
             ':operateur'             => $data['operateur'] ?? null,
             ':code_pays_tel'         => $data['code_pays_tel'] ?? null,
@@ -102,7 +103,7 @@ class Don {
      * Montant collecté aujourd'hui
      */
     public function montantAujourdhui(): float {
-        $sql = "SELECT COALESCE(SUM(montant), 0) FROM dons WHERE statut = 'succes' AND DATE(created_at) = DATE('now')";
+        $sql = "SELECT COALESCE(SUM(montant), 0) FROM dons WHERE statut = 'succes' AND DATE(created_at) = CURDATE()";
         return (float)$this->pdo->query($sql)->fetchColumn();
     }
 
@@ -111,7 +112,7 @@ class Don {
      */
     public function montantSemaine(): float {
         $sql = "SELECT COALESCE(SUM(montant), 0) FROM dons WHERE statut = 'succes'
-                AND created_at >= datetime('now', '-7 days')";
+                AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)";
         return (float)$this->pdo->query($sql)->fetchColumn();
     }
 
@@ -120,7 +121,7 @@ class Don {
      */
     public function montantMois(): float {
         $sql = "SELECT COALESCE(SUM(montant), 0) FROM dons WHERE statut = 'succes'
-                AND strftime('%Y-%m', created_at) = strftime('%Y-%m', 'now')";
+                AND YEAR(created_at) = YEAR(NOW()) AND MONTH(created_at) = MONTH(NOW())";
         return (float)$this->pdo->query($sql)->fetchColumn();
     }
 
@@ -151,11 +152,11 @@ class Don {
     }
 
     /**
-     * Évolution des dons par jour (7 derniers jours) pour graphique
+     * Évolution des dons par jour (30 derniers jours) pour graphique
      */
     public function evolutionParJour(): array {
         $sql = "SELECT DATE(created_at) as jour, SUM(montant) as total
-                FROM dons WHERE statut = 'succes' AND created_at >= datetime('now', '-30 days')
+                FROM dons WHERE statut = 'succes' AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
                 GROUP BY DATE(created_at) ORDER BY jour ASC";
         return $this->pdo->query($sql)->fetchAll();
     }
@@ -164,7 +165,7 @@ class Don {
      * Évolution des dons par semaine
      */
     public function evolutionParSemaine(): array {
-        $sql = "SELECT strftime('%Y-W%W', created_at) as semaine, SUM(montant) as total
+        $sql = "SELECT DATE_FORMAT(created_at, '%Y-W%u') as semaine, SUM(montant) as total
                 FROM dons WHERE statut = 'succes'
                 GROUP BY semaine ORDER BY semaine ASC LIMIT 12";
         return $this->pdo->query($sql)->fetchAll();
@@ -176,15 +177,15 @@ class Don {
     public function exporterCSV(): void {
         $dons = $this->tousAvecRecherche();
         header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="dons_sourires_paques.csv"');
+        header('Content-Disposition: attachment; filename="dons_aide_lgbt.csv"');
         $f = fopen('php://output', 'w');
-        fputs($f, "\xEF\xBB\xBF"); // BOM UTF-8
-        fputcsv($f, ['ID', 'Date', 'Type', 'Nom', 'Prénom', 'Pays', 'Ville', 'Téléphone', 'Email', 'Montant', 'Méthode', 'Référence', 'Statut'], ';');
+        fputs($f, "\xEF\xBB\xBF");
+        fputcsv($f, ['ID', 'Date', 'Type', 'Nom', 'Prénom', 'Pays', 'Ville', 'Téléphone', 'Email', 'Montant', 'Devise', 'Méthode', 'Référence', 'Statut'], ';');
         foreach ($dons as $d) {
             fputcsv($f, [
                 $d['id'], $d['created_at'], $d['type'], $d['nom'], $d['prenom'],
                 $d['pays'], $d['ville'], $d['telephone'], $d['email'], $d['montant'],
-                $d['methode_paiement'], $d['reference_transaction'], $d['statut']
+                $d['devise'] ?? 'XAF', $d['methode_paiement'], $d['reference_transaction'], $d['statut']
             ], ';');
         }
         fclose($f);

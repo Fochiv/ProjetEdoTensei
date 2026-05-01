@@ -10,13 +10,13 @@
             <p class="text-body-readable mb-4" data-i18n="contact_desc">
                 Contactez-nous via Telegram si vous avez un problème de paiement ou souhaitez en savoir plus sur notre action.
             </p>
-            <a href="https://t.me/donorphelinat" target="_blank" rel="noopener" class="btn btn-donate btn-lg px-5">
+            <a href="https://t.me/AideLGBT" target="_blank" rel="noopener" class="btn btn-donate btn-lg px-5">
                 <i class="bi bi-telegram me-2"></i>
-                <span data-i18n="btn_telegram">Telegram : +1 902 812 0154</span>
+                <span data-i18n="btn_telegram">Telegram : +1 3434780351</span>
             </a>
             <p class="text-body-readable small mt-3 mb-0">
                 <i class="bi bi-link-45deg me-1"></i>
-                <a href="https://t.me/donorphelinat" target="_blank" class="text-warning text-decoration-none">t.me/donorphelinat</a>
+                <a href="https://t.me/AideLGBT" target="_blank" class="text-warning text-decoration-none">t.me/AideLGBT</a>
             </p>
         </div>
     </div>
