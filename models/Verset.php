@@ -17,7 +17,7 @@ class Verset {
      * Retourne un verset aléatoire actif
      */
     public function aleatoire(): array|false {
-        $stmt = $this->pdo->query("SELECT * FROM versets WHERE actif = 1 ORDER BY RANDOM() LIMIT 1");
+        $stmt = $this->pdo->query("SELECT * FROM versets WHERE actif = 1 ORDER BY RAND() LIMIT 1");
         return $stmt->fetch();
     }
 

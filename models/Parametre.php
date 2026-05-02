@@ -29,7 +29,7 @@ class Parametre {
     public function set(string $cle, string $valeur): void {
         $stmt = $this->pdo->prepare(
             "INSERT INTO parametres_site (cle, valeur) VALUES (:cle, :valeur)
-             ON CONFLICT(cle) DO UPDATE SET valeur=excluded.valeur, updated_at=datetime('now')"
+             ON DUPLICATE KEY UPDATE valeur = VALUES(valeur), updated_at = NOW()"
         );
         $stmt->execute([':cle' => $cle, ':valeur' => $valeur]);
     }
