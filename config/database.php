@@ -1,28 +1,28 @@
 <?php
 /**
  * Configuration de la base de données
- * Aide LGBT Sénégal
+ * Aide LGBT Sénégal — Version PRODUCTION AeronFree
  *
- * Sur Replit (développement) : DB_TYPE = 'sqlite'
- * Sur AeronFree (production) : DB_TYPE = 'mysql'  ← changer avant l'upload
+ * ⚠️  Si vous voyez "Erreur de connexion", vérifiez DB_HOST ci-dessous.
+ *     Dans votre panneau AeronFree → MySQL Databases → notez le "MySQL hostname"
  */
 
 // ============================================================
-// ⚠️  CHANGER 'sqlite' en 'mysql' AVANT D'UPLOADER SUR AERONFREE
+// BASE DE DONNÉES MySQL — AeronFree
 // ============================================================
-define('DB_TYPE', 'sqlite');
+define('DB_TYPE', 'mysql');
 
-// ============================================================
-// CONFIGURATION MYSQL — AeronFree
-// Vérifiez le MySQL Host dans votre panneau AeronFree
-// ============================================================
+// Hôte MySQL — essayez d'abord 'localhost'
+// Si ça échoue, connectez-vous à votre panneau AeronFree,
+// allez dans "MySQL Databases" et notez le hostname exact.
 define('DB_HOST', 'localhost');
+
 define('DB_NAME', 'mseet_41804748_aidelgbt');
 define('DB_USER', 'mseet_41804748');
 define('DB_PASS', '1214161820Ben');
 
 // ============================================================
-// CONFIGURATION SQLITE — Replit uniquement
+// SQLITE — Uniquement pour Replit (développement local)
 // ============================================================
 define('DB_SQLITE_PATH', __DIR__ . '/../database.sqlite');
 
@@ -50,9 +50,16 @@ class Database {
                 $this->pdo->exec("PRAGMA journal_mode = WAL");
             }
         } catch (PDOException $e) {
+            $host = defined('DB_HOST') ? DB_HOST : '?';
+            $name = defined('DB_NAME') ? DB_NAME : '?';
             die('<h3 style="font-family:sans-serif;color:#c00;padding:2rem;">
                 Erreur de connexion à la base de données.<br>
-                <small>Vérifiez les paramètres dans config/database.php</small>
+                <small>Hôte : <strong>' . htmlspecialchars($host) . '</strong>
+                — Base : <strong>' . htmlspecialchars($name) . '</strong></small><br><br>
+                <small style="color:#666;">
+                Vérifiez les paramètres dans <code>config/database.php</code><br>
+                Assurez-vous que la base de données a été importée via phpMyAdmin.
+                </small>
             </h3>');
         }
     }
