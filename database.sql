@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS parametres_site (
 
 -- Admin par défaut : admin / Admin@2024
 INSERT IGNORE INTO admins (username, password) VALUES
-('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
+('admin', '$2y$10$TWnBDJxhVGHp2AmjWsPsPeoIzdU6UXC0pbDj83LEhAj.A9FbHACm2');
 
 -- Témoignages
 INSERT IGNORE INTO versets (reference_fr, texte_fr, reference_en, texte_en, actif) VALUES
